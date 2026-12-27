@@ -1,101 +1,130 @@
 # Memoria Clínica HPJRM — Ruta de desarrollo de 30 días
 
-**Periodo:** 28 de diciembre de 2026 – 27 de enero de 2027  
-**Objetivo:** pasar del prototipo estático a una versión estable, probada y desplegada, con arquitectura preparada para uso institucional.  
-**Regla de seguridad:** el despliegue actual y cualquier versión que use datos ficticios son demostrativos. No se incorporarán datos clínicos reales hasta superar la aprobación institucional y los controles de acceso, privacidad, respaldo y auditoría.
+**Periodo:** 27 de diciembre de 2026 – 27 de enero de 2027  
+**Objetivo:** transformar el prototipo estático en una aplicación visualmente sólida, funcional, probada y desplegada, sin habilitar datos clínicos reales antes de la aprobación institucional y de seguridad.
 
-## Resultado esperado al 27 de enero
+## Fase preliminar · 27–29 diciembre
+### Investigación de referentes y definición de criterios
 
-1. Interfaz rediseñada, adaptable a móvil, tableta y computadora, con navegación clara y legible.
-2. Búsqueda fiable de pacientes y ficha longitudinal única, con episodios de hospitalización separados.
-3. Backend y base de datos persistente, separados del portal de pacientes.
-4. Módulo de administración para profesionales, permisos, archivo y papelera recuperable.
-5. Registro de auditoría de cada acceso y modificación; alertas por correo sin incluir datos clínicos.
-6. Pruebas funcionales, de seguridad, recuperación y aceptación por usuarios del servicio.
-7. Despliegue versionado con entorno de pruebas, producción y procedimiento de reversión.
+**Objetivo:** estudiar herramientas reales antes de seguir diseñando, para evitar inventar una interfaz desde cero.
 
-## Semana 1 · 28 dic – 3 ene
-### Definición funcional y rediseño visual
+Referentes iniciales:
+- **Cellma Pediatric EMR:** especialización pediátrica, registro longitudinal, crecimiento, desarrollo, perfiles de cuidadores y recorridos asistenciales pediátricos.
+- **OpenMRS:** ficha clínica configurable, formularios, seguimiento de diagnósticos, permisos granulares, auditoría e interoperabilidad.
+- **Bahmni:** flujo hospitalario integrado, diseño para entornos con recursos limitados, adaptación a procesos locales y funcionamiento con infraestructura hospitalaria.
+- **OpenEMR:** estructura de historia clínica, problemas, medicamentos, alergias, inmunizaciones, formularios y gráficas de crecimiento.
+- **AHRQ Children’s EHR Format y recomendaciones AAP/ONC:** lista de comprobación para necesidades específicas de pediatría.
 
-- Cerrar mapa de navegación y jerarquía de información.
-- Rediseñar el inicio: resumen operativo, buscador principal, pacientes recientes autorizados y accesos rápidos.
-- Rediseñar la ficha del paciente: identificación visible, alertas, resumen clínico, antecedentes y línea temporal de ingresos.
-- Normalizar formularios: campos agrupados, etiquetas explícitas, validaciones y guardado con confirmación.
-- Mejorar tipografía, contraste, espaciado, iconografía, estados vacíos, errores y confirmaciones.
-- Optimizar para pantallas pequeñas y conexiones lentas.
+Actividades:
+1. Revisar capturas, demos públicas, documentación y flujos principales de cada referente.
+2. Comparar navegación, panel inicial, búsqueda, ficha longitudinal, cronología de ingresos, formularios, alertas, administración y reportes.
+3. Separar buenas prácticas visuales de funcionalidades que sí son necesarias para HPJRM.
+4. Elaborar una matriz comparativa con: referente, elemento observado, valor para HPJRM, adaptación propuesta, complejidad y prioridad.
+5. Definir una dirección visual propia para HPJRM, sin copiar marcas ni pantallas protegidas.
+6. Revisar requisitos pediátricos esenciales: crecimiento, desarrollo, inmunizaciones, alergias, medicación, cuidadores, identificación inequívoca y privacidad por edad.
+7. Entregar una propuesta visual y una lista de decisiones concretas para el usuario.
+
+**Entregable:** informe breve de benchmarking, matriz comparativa y propuesta de diseño.  
+**Criterio de salida:** referentes estudiados y criterios de diseño/funcionalidad justificados antes de rediseñar la interfaz.
+
+## Semana 1 · 30 diciembre – 5 enero
+### Rediseño visual y cierre funcional
+
+- Rediseñar el inicio: resumen operativo, buscador principal, accesos rápidos y estados útiles.
+- Rediseñar la ficha del paciente: identidad, alertas, resumen clínico, antecedentes y línea temporal de ingresos.
+- Diseñar navegación y formularios para móvil, tableta y computadora.
+- Mejorar tipografía, contraste, jerarquía, espaciado, iconografía y estados vacíos/errores/confirmaciones.
+- Priorizar pantallas rápidas y legibles en conexiones lentas.
+- Validar el prototipo visual con el usuario antes de cerrar la estructura de datos.
 - Mantener datos ficticios claramente identificados.
 
-**Entregable:** prototipo visual navegable, aprobado antes de construir el backend.  
-**Criterio de salida:** las tareas habituales pueden completarse sin buscar controles ni recorrer pantallas innecesarias.
+**Entregable:** prototipo visual navegable aprobado.  
+**Criterio de salida:** flujos principales claros y diseño aprobado para implementación.
 
-## Semana 2 · 4 – 10 ene
-### Modelo de datos y funcionamiento real
+## Semana 2 · 6–12 enero
+### Modelo de datos, API y funcionamiento real
 
-- Definir entidades: paciente, identificadores, antecedentes, episodio de ingreso, profesional, permisos, evento de auditoría y papelera.
-- Crear una base de datos exclusiva para Memoria Clínica; no reutilizar la base de datos del portal de pacientes.
+- Definir entidades: paciente, identificadores, antecedentes, episodios de ingreso, profesionales, permisos, auditoría y papelera.
+- Crear una base de datos exclusiva para Memoria Clínica; no reutilizar la del Portal de Pacientes.
 - Implementar API del servidor y persistencia real.
 - Implementar búsqueda por historia clínica, fecha de nacimiento y nombre, con selección explícita ante gemelos y homónimos.
 - Mantener UUID interno único y una ficha longitudinal por paciente.
 - Separar cada ingreso como episodio independiente.
 - Implementar estados activo y archivado al cumplir 18 años, sin borrado automático.
-- Implementar validaciones, prevención de duplicados y control de modificaciones simultáneas.
+- Incorporar validaciones, prevención de duplicados y control de modificaciones simultáneas.
 
 **Entregable:** versión conectada a base de datos en entorno de pruebas.  
-**Criterio de salida:** crear, consultar, actualizar, archivar y recuperar datos de prueba sin perder información.
+**Criterio de salida:** crear, consultar, actualizar, archivar y recuperar datos de prueba sin pérdida.
 
-## Semana 3 · 11 – 17 ene
-### Administración, acceso, auditoría y notificaciones
+## Semana 3 · 13–19 enero
+### Administración, acceso, auditoría, correo y respaldos
 
-- Construir módulo Admin con autenticación propia y gestión de profesionales y permisos.
-- No almacenar contraseñas en el navegador ni en el repositorio; usar hash seguro en servidor y exigir cambio de la clave inicial.
+- Construir módulo Admin con autenticación propia y gestión de profesionales/permisos.
+- No almacenar contraseñas en navegador ni repositorio; usar hash seguro en servidor y exigir cambio de clave inicial.
 - Registrar accesos, consultas relevantes, altas, cambios, eliminaciones y restauraciones con fecha, hora, usuario y operación.
-- Implementar papelera recuperable; solo Admin podrá eliminar definitivamente y cada acción quedará auditada.
-- Enviar alerta a hpjrmenlinea@gmail.com en cada entrada, indicando profesional seleccionado, fecha y hora. No incluir nombres de pacientes ni contenido clínico en el correo.
+- Implementar papelera recuperable; solo Admin podrá eliminar definitivamente.
+- Enviar alerta a hpjrmenlinea@gmail.com en cada entrada, con profesional seleccionado, fecha y hora, sin datos clínicos.
 - Configurar copias de seguridad y probar restauración.
-- Aplicar HTTPS, gestión de secretos, validación del lado servidor, límites de solicitudes y protección contra accesos no autorizados.
+- Aplicar HTTPS, gestión de secretos, validación del lado servidor y límites de solicitudes.
 
-**Punto crítico de seguridad:** seleccionar un nombre de una lista identifica la opción elegida, pero no demuestra quién está usando el sistema. Esa modalidad, por sí sola, no es suficiente para proteger datos pediátricos reales. Se conservará la selección de profesional como parte del flujo, pero el uso clínico requiere además un mecanismo institucional aprobado que verifique o limite el acceso (por ejemplo, sesión institucional o dispositivo/entorno gestionado). Si no se aprueba ese control, la aplicación se publicará solo con datos ficticios.
+**Punto crítico:** seleccionar un nombre en una lista no verifica identidad real. Se conservará como identificación declarativa, pero el uso clínico requiere un control institucional adicional que limite o verifique el acceso. Sin ese control, solo se permitirá el uso con datos ficticios.
 
-**Entregable:** administración y trazabilidad funcionales en entorno de pruebas.  
-**Criterio de salida:** ningún acceso o cambio queda sin registro y la restauración de una ficha eliminada funciona.
+**Entregable:** administración, auditoría y recuperación funcionales en pruebas.  
+**Criterio de salida:** ningún acceso/cambio sin trazabilidad y restauración verificada.
 
-## Semana 4 · 18 – 24 ene
-### Pruebas integrales y aceptación clínica
+## Semana 4 · 20–24 enero
+### Pruebas integrales y aceptación
 
-- Probar todos los flujos con pacientes y episodios ficticios.
-- Probar gemelos, homónimos, historias duplicadas, pacientes archivados y fichas en papelera.
-- Probar campos incompletos: nunca interpretar “sin datos” como “antecedente negativo”.
-- Probar permisos de profesionales y Admin.
-- Probar concurrencia, pérdida de conexión, reintento y prevención de duplicados.
-- Probar alertas de correo, auditoría y restauración desde copia de seguridad.
-- Revisar legibilidad, accesibilidad, funcionamiento móvil y rendimiento con conexión limitada.
-- Realizar pruebas de seguridad y corregir hallazgos críticos y altos.
-- Obtener aceptación documentada de usuarios designados y revisión institucional de privacidad y gobernanza.
+- Probar gemelos, homónimos, duplicados, pacientes archivados y papelera.
+- Probar campos incompletos: ausencia de datos nunca equivale a antecedente negativo.
+- Probar permisos, concurrencia, pérdida de conexión y reintentos.
+- Verificar correos, auditoría y restauración desde copia.
+- Revisar legibilidad, accesibilidad, uso móvil y rendimiento con conexión limitada.
+- Realizar pruebas de seguridad y corregir hallazgos críticos/altos.
+- Obtener aceptación de usuarios designados y revisión institucional de privacidad y gobernanza.
 
-**Entregable:** informe de pruebas, lista de incidencias cerradas y acta de aceptación.  
-**Criterio de salida:** cero defectos críticos/altos abiertos y todos los casos esenciales aprobados.
+**Entregable:** informe de pruebas, incidencias cerradas y aceptación documentada.  
+**Criterio de salida:** cero defectos críticos/altos abiertos y casos esenciales aprobados.
 
-## Cierre · 25 – 27 ene
-### Despliegue controlado
+## Cierre · 25–27 enero
+### Preproducción y despliegue controlado
 
 - Congelar versión candidata y respaldar la base de datos.
-- Desplegar primero a entorno de preproducción.
+- Desplegar primero a preproducción.
 - Verificar dominio, HTTPS, API, correo, permisos y recuperación.
-- Aprobar o rechazar el paso a producción mediante lista de control.
-- Publicar versión definitiva, conservar versión anterior y probar reversión.
+- Aprobar checklist Go/No-Go.
+- Publicar versión técnica definitiva, conservar versión anterior y probar reversión.
 - Entregar guía breve de uso y administración al Servicio de Pediatría.
 
-**Entregable:** versión desplegada y documentada. El uso con datos reales solo se habilitará si todos los requisitos institucionales y de seguridad están aprobados.
+**Entregable:** versión desplegada y documentada. El uso con datos reales solo se habilitará tras aprobar todos los requisitos institucionales y de seguridad.
 
-## Arquitectura propuesta
+## Arquitectura de trabajo propuesta
 
-- **Interfaz:** aplicación web responsive alojada en Vercel.
+- **Interfaz:** aplicación web responsive en Vercel.
 - **API:** Cloudflare Workers.
 - **Base de datos:** Cloudflare D1 exclusiva para Memoria Clínica, con entornos separados de pruebas y producción.
 - **Correo:** servicio transaccional para alertas administrativas, sin datos identificables del paciente.
 - **Repositorio:** GitHub, con cambios versionados y despliegues de prueba antes de producción.
 
-Esta arquitectura es una propuesta de trabajo y debe validarse en la primera semana según conectividad, residencia de datos, políticas institucionales, disponibilidad y costos. La base de datos del Portal de Pacientes no se compartirá con este sistema.
+La arquitectura se validará en la fase preliminar según conectividad, residencia de datos, políticas institucionales, disponibilidad y costos. No se compartirá la base de datos con el Portal de Pacientes.
+
+## Decisiones reservadas al usuario
+
+El Dashboard diario mostrará únicamente decisiones que requieran intervención del responsable del proyecto, con:
+- pregunta concreta;
+- recomendación razonada;
+- alternativas reales y consecuencias;
+- fecha límite para decidir;
+- qué parte del desarrollo queda bloqueada si no se decide;
+- estado: pendiente, respondida, aplazada o bloqueante.
+
+Las decisiones de diseño menores, refactorización y correcciones técnicas ordinarias serán resueltas autónomamente, respetando las decisiones ya fijadas. No se pedirán aprobaciones repetitivas.
+
+Decisiones que requieren intervención humana/institucional:
+1. mecanismo de control de acceso para profesionales y condiciones de uso de datos reales;
+2. autorización institucional, privacidad y gobernanza de datos;
+3. dominio/infraestructura definitiva si cambia el coste, residencia o exposición de datos;
+4. aprobación final de aceptación clínica y habilitación de producción.
 
 ## Alcance que no se debe sacrificar
 
@@ -109,11 +138,14 @@ Esta arquitectura es una propuesta de trabajo y debe validarse en la primera sem
 
 ## Decisión de salida
 
-El 27 de enero se podrá declarar **despliegue técnico definitivo** si la aplicación está estable, probada y documentada. Solo podrá declararse **habilitada para uso clínico real** si, además, existe aprobación institucional y se ha resuelto satisfactoriamente la verificación de identidad/acceso, privacidad, seguridad, respaldo y gobernanza. La fecha no justifica omitir esos controles.
+El 27 de enero podrá declararse **despliegue técnico definitivo** si la aplicación está estable, probada y documentada. Solo podrá declararse **habilitada para uso clínico real** si, además, existe aprobación institucional y se han resuelto verificación de acceso, privacidad, seguridad, respaldo y gobernanza. La fecha no justifica omitir esos controles.
 
-## Seguimiento semanal
+## Seguimiento
 
-- Revisión de avance al cierre de cada semana.
+- Avance autónomo diario sobre el siguiente elemento no bloqueado del plan.
+- Revisión de estado desde GitHub y Vercel cuando los servicios estén accesibles.
 - Incidencias clasificadas como críticas, altas, medias y bajas.
-- No se añadirán funciones nuevas si comprometen los criterios de seguridad o la fecha de validación.
-- Toda modificación de alcance deberá quedar registrada antes de ejecutarse.
+- No introducir nuevas funciones que comprometan seguridad o fecha.
+- No usar datos reales durante desarrollo y pruebas.
+- Informar al Dashboard de cambios, resultados verificables, bloqueos y decisiones pendientes.
+- No afirmar que una tarea está terminada sin evidencia de implementación y prueba.
