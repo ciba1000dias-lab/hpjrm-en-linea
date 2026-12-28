@@ -150,6 +150,17 @@ h1{font-size:clamp(27px,3vw,35px);letter-spacing:-.045em;font-weight:760;color:#
 .municipality-detail small{display:block;color:#71838d;font-size:10px}
 @media(max-width:720px){.map-stage-real{padding:9px}.territory-image img{max-height:none}.municipality-selector{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.municipality-choice{font-size:10px;padding:8px 5px}.municipality-detail{align-items:flex-start}}
 
+
+/* Selección directa sobre la imagen cartográfica original */
+.territory-interactive{position:relative;isolation:isolate;width:100%;max-width:760px}
+.territory-interactive img{width:100%;height:auto;max-height:none;display:block;object-fit:contain;border-radius:8px}
+.municipality-hitareas{position:absolute;inset:0;width:100%;height:calc(100% - 20px);overflow:visible}
+.map-hit{fill:rgba(28,107,105,0);stroke:rgba(15,70,82,0);stroke-width:3;stroke-linejoin:round;cursor:pointer;pointer-events:all;transition:fill .16s ease,stroke .16s ease,filter .16s ease}
+.map-hit:hover,.map-hit:focus-visible{fill:rgba(24,139,126,.27);stroke:#075e62;stroke-width:4;outline:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.map-hit.active{fill:rgba(25,128,119,.34);stroke:#073f50;stroke-width:5;filter:drop-shadow(0 1px 3px rgba(0,0,0,.32))}
+.municipality-choice.active{border-color:#287f7a;background:#e8f3f0;color:#155b58}
+@media(max-width:720px){.territory-interactive img{max-height:none}.municipality-hitareas{height:calc(100% - 20px)}}
+
 </style></head><body>
 <div class="app">
 <aside class="sidebar">
@@ -182,9 +193,22 @@ h1{font-size:clamp(27px,3vw,35px);letter-spacing:-.045em;font-weight:760;color:#
  <div class="card map-panel">
   <div class="panel-head"><h2>Distribución territorial de pacientes</h2><span>Mapa político-administrativo · Artemisa</span></div>
   <div class="map-stage map-stage-real">
-   <figure class="territory-illustration territory-image">
-    <img src="https://4.bp.blogspot.com/-gpJZ-_SDVTs/WnB3oAOZPNI/AAAAAAAAS7Y/D74dBFz9fDIcZ112FjREU868WUWVJFWIgCLcBGAs/s1600/Mapa_de_la_provincia_de_Artemisa_Cuba.jpg" alt="Mapa político-administrativo de la provincia Artemisa con sus once municipios diferenciados por colores y sus límites territoriales" loading="eager" decoding="async">
-    <figcaption>División político-administrativa de Artemisa · 11 municipios</figcaption>
+   <figure class="territory-illustration territory-image territory-interactive">
+    <img src="https://4.bp.blogspot.com/-gpJZ-_SDVTs/WnB3oAOZPNI/AAAAAAAAS7Y/D74dBFz9fDIcZ112FjREU868WUWVJFWIgCLcBGAs/s1600/Mapa_de_la_provincia_de_Artemisa_Cuba.jpg" alt="Mapa político-administrativo de Artemisa. Seleccione directamente cualquiera de sus once municipios." loading="eager" decoding="async">
+    <svg class="municipality-hitareas" viewBox="0 0 1000 654" preserveAspectRatio="none" role="group" aria-label="Zonas interactivas de los municipios">
+     <polygon class="map-hit" data-municipality="Bahía Honda" tabindex="0" role="button" aria-label="Seleccionar Bahía Honda" points="190,188 199,165 193,145 216,132 238,145 257,140 275,148 296,145 317,151 333,143 355,151 371,143 397,157 420,148 443,157 468,153 482,170 477,188 490,202 479,222 461,232 449,253 425,264 406,278 389,287 366,276 342,280 318,270 299,278 281,268 261,278 239,270 218,281 203,274 187,255 195,231 183,216"/>
+     <polygon class="map-hit" data-municipality="Mariel" tabindex="0" role="button" aria-label="Seleccionar Mariel" points="490,141 518,131 548,127 575,128 602,121 630,121 655,117 679,125 680,153 669,178 682,194 670,211 679,227 665,241 642,237 623,231 602,228 581,216 560,223 543,212 526,217 507,205 488,210 476,191 490,174 480,158"/>
+     <polygon class="map-hit" data-municipality="Guanajay" tabindex="0" role="button" aria-label="Seleccionar Guanajay" points="580,190 602,190 623,183 645,180 670,177 681,194 677,217 688,231 679,244 666,252 646,246 626,250 606,243 584,244 565,236 546,242 531,231 516,216 529,207 546,212 561,203"/>
+     <polygon class="map-hit" data-municipality="Caimito" tabindex="0" role="button" aria-label="Seleccionar Caimito" points="679,126 703,119 726,112 748,108 749,137 744,163 752,186 744,210 751,232 739,252 718,265 698,279 684,260 678,239 687,222 677,203 687,184 676,165"/>
+     <polygon class="map-hit" data-municipality="Bauta" tabindex="0" role="button" aria-label="Seleccionar Bauta" points="748,108 775,101 795,91 809,93 807,115 820,130 814,151 832,163 838,185 820,198 799,191 781,196 759,188 746,166 750,143"/>
+     <polygon class="map-hit" data-municipality="San Antonio de los Baños" tabindex="0" role="button" aria-label="Seleccionar San Antonio de los Baños" points="758,190 780,195 801,190 822,199 841,191 849,212 844,234 851,253 833,270 809,273 787,265 767,271 752,252 742,231 752,211"/>
+     <polygon class="map-hit" data-municipality="Artemisa" tabindex="0" role="button" aria-label="Seleccionar Artemisa" points="477,203 492,207 509,215 527,221 546,234 565,239 585,246 606,244 628,251 650,247 674,243 684,264 696,285 686,307 690,331 682,355 687,379 677,405 675,432 658,454 645,470 626,480 611,467 600,443 587,425 581,403 565,390 551,368 534,350 518,331 500,315 484,298 466,282 448,269 457,249 472,233 484,218"/>
+     <polygon class="map-hit" data-municipality="Candelaria" tabindex="0" role="button" aria-label="Seleccionar Candelaria" points="389,247 409,237 431,235 449,222 468,213 483,221 474,242 458,258 449,276 431,287 414,300 397,315 378,306 363,292 374,273"/>
+     <polygon class="map-hit" data-municipality="San Cristóbal" tabindex="0" role="button" aria-label="Seleccionar San Cristóbal" points="207,278 231,275 254,278 276,270 299,279 321,273 342,282 366,278 384,291 397,311 418,305 438,296 455,284 474,300 493,317 510,337 529,356 545,377 561,397 565,419 571,439 559,455 536,466 516,476 495,488 472,493 452,503 430,510 407,519 389,510 373,497 354,484 338,465 317,454 298,436 280,422 260,407 246,390 229,373 214,354 204,335 195,316 198,296"/>
+     <polygon class="map-hit" data-municipality="Alquízar" tabindex="0" role="button" aria-label="Seleccionar Alquízar" points="686,265 705,258 726,250 747,259 762,277 775,294 771,318 760,341 756,366 751,387 729,390 709,381 688,384 680,361 687,338 681,316 692,292"/>
+     <polygon class="map-hit" data-municipality="Güira de Melena" tabindex="0" role="button" aria-label="Seleccionar Güira de Melena" points="772,273 793,267 813,274 832,267 849,278 856,300 866,322 861,345 849,364 829,375 808,375 786,381 766,372 753,387 752,365 761,342 773,321 775,298"/>
+    </svg>
+    <figcaption>División político-administrativa de Artemisa · toque directamente un municipio para seleccionarlo</figcaption>
    </figure>
   </div>
   <div class="map-legend"><span><i class="legend-dot" style="background:#1e566c"></i>Municipio seleccionado</span><span><i class="legend-dot" style="background:#2d8b80"></i>Datos disponibles · demo</span><span><i class="legend-dot" style="background:#d4a25c"></i>Sin registros · demo</span></div>
@@ -373,9 +397,16 @@ function selectMunicipality(name){
  const counts={"Artemisa":1,"Guanajay":1,"Mariel":1};
  const count=counts[name]||0;
  document.querySelectorAll(".municipality-choice").forEach(b=>b.classList.toggle("active",b.textContent.trim()===name));
+ document.querySelectorAll(".map-hit").forEach(p=>p.classList.toggle("active",p.dataset.municipality===name));
  const panel=$("municipalityDetail");
  if(panel)panel.innerHTML='<div><span class="eyebrow">Municipio seleccionado</span><strong>'+name+'</strong><small>'+count+' expediente(s) ficticio(s) · '+(count?'hay datos de demostración asociados.':'sin expedientes de demostración asociados.')+'</small></div><span class="pill">Demostración</span>';
 }
+document.addEventListener("DOMContentLoaded",()=>{
+ document.querySelectorAll(".map-hit").forEach(p=>{
+  p.addEventListener("click",()=>selectMunicipality(p.dataset.municipality));
+  p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectMunicipality(p.dataset.municipality);}});
+ });
+});
 document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".module-tile").forEach((el,i)=>el.style.setProperty("--tile-order",i));});
 
 </script></body></html>
