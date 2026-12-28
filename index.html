@@ -62,6 +62,55 @@ h1{font-size:clamp(27px,3vw,35px);letter-spacing:-.045em;font-weight:760;color:#
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Memoria Clínica HPJRM · dashboard visual 2026 */
+.institutional-strip{height:56px;display:flex;align-items:center;gap:14px;padding:0 38px;background:linear-gradient(100deg,#fff 0%,#f8fbfa 72%,#edf5f2 100%);border-bottom:1px solid #e4ecee}
+.institutional-mark{width:34px;height:34px;border-radius:11px;position:relative;overflow:hidden;background:#f4f7f8;border:1px solid #dce7e8;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #fff}
+.institutional-mark:before{content:"";position:absolute;inset:0;background:conic-gradient(#c84c54 0 25%,#238b79 25% 50%,#35a6a5 50% 75%,#183b58 75%);clip-path:polygon(50% 5%,92% 22%,86% 74%,50% 96%,14% 74%,8% 22%);animation:crestFill 3.2s ease-in-out infinite alternate}
+.institutional-mark:after{content:"+";position:relative;color:white;font-weight:900;font-size:20px;text-shadow:0 1px 3px #17384b}
+@keyframes crestFill{0%{clip-path:polygon(50% 5%,50% 5%,50% 5%,50% 5%,50% 5%,50% 5%)}100%{clip-path:polygon(50% 5%,92% 22%,86% 74%,50% 96%,14% 74%,8% 22%)}}
+.institutional-copy{min-width:0}.institutional-copy strong{display:block;color:#16394d;font-size:11px;letter-spacing:.045em}.institutional-copy span{display:block;color:#71838c;font-size:9px;letter-spacing:.035em;margin-top:2px}
+.topbar{top:0}.institutional-strip{position:relative;z-index:2}
+.content{padding-top:30px}.hero h1{font-weight:780}
+.map-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:16px;margin-top:17px}
+.map-panel{padding:20px;position:relative;overflow:hidden;isolation:isolate}
+.map-panel:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 80% 10%,#e7f3f0 0,transparent 38%);z-index:-1}
+.map-stage{min-height:290px;border-radius:12px;background:linear-gradient(145deg,#f7faf9,#edf4f3);border:1px solid #e1ebe9;position:relative;overflow:hidden;display:grid;place-items:center;padding:18px}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(#d9e7e4 1px,transparent 1px),linear-gradient(90deg,#d9e7e4 1px,transparent 1px);background-size:28px 28px;opacity:.45;mask-image:linear-gradient(135deg,#000,transparent 90%)}
+.territory-illustration{width:min(100%,480px);height:250px;position:relative;z-index:1}
+.territory-illustration svg{width:100%;height:100%;overflow:visible}
+.municipality-pin{cursor:pointer;transition:transform .25s ease,filter .25s ease;transform-box:fill-box;transform-origin:center}
+.municipality-pin:hover{transform:scale(1.2);filter:drop-shadow(0 4px 5px #1b596044)}
+.municipality-pin circle{stroke:#fff;stroke-width:3}
+.municipality-pin text{font-size:9px;fill:#244655;font-weight:700;paint-order:stroke;stroke:#f5faf8;stroke-width:3px;stroke-linejoin:round}
+.map-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:#71838c;font-size:9px}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.map-note{font-size:9px;color:#83939a;margin-top:9px;line-height:1.5}
+.geo-side{display:grid;gap:12px;align-content:start}
+.donut-card{padding:20px;display:grid;grid-template-columns:116px 1fr;align-items:center;gap:16px;min-height:170px}
+.donut{width:112px;height:112px;border-radius:50%;background:conic-gradient(#1d526b 0 34%,#2d8b80 34% 67%,#d4a25c 67% 100%);display:grid;place-items:center;position:relative;animation:donutReveal 1.1s cubic-bezier(.2,.8,.2,1) both}
+.donut:before{content:"";position:absolute;inset:12px;background:#fff;border-radius:50%}
+.donut-center{position:relative;text-align:center}.donut-center b{display:block;font-size:25px;color:#173c50;line-height:1}.donut-center span{font-size:8px;color:#7c8c93}
+@keyframes donutReveal{from{transform:rotate(-90deg) scale(.7);opacity:.3}to{transform:rotate(0) scale(1);opacity:1}}
+.muni-legend{display:grid;gap:8px}.muni-row{display:flex;align-items:center;gap:7px;font-size:9px;color:#647983}.muni-row b{margin-left:auto;color:#284957;font-variant-numeric:tabular-nums}
+.muni-bars{display:grid;gap:10px}.muni-bar{display:grid;grid-template-columns:95px 1fr 24px;gap:8px;align-items:center;font-size:9px;color:#5c737d}.bar-track{height:7px;border-radius:9px;background:#edf2f2;overflow:hidden}.bar-fill{height:100%;border-radius:9px;background:linear-gradient(90deg,#1e566c,#48a18e);transform-origin:left;animation:barGrow 1.1s ease both}.bar-value{text-align:right;font-weight:800;color:#355663}
+@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.dashboard-lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:16px;margin-top:16px}
+.trend-chart{height:160px;width:100%;display:block}.trend-chart .area{fill:url(#trendFill)}.trend-chart .line{fill:none;stroke:#2b817a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:500;stroke-dashoffset:500;animation:drawLine 1.6s ease forwards}.trend-chart .point{fill:#fff;stroke:#2b817a;stroke-width:3}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+.module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:16px}
+.module-tile{background:#fff;border:1px solid #e2e9ec;border-radius:12px;padding:14px;text-align:left;min-height:102px;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;position:relative;overflow:hidden}
+.module-tile:after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:#edf5f2;right:-30px;bottom:-36px;transition:transform .3s ease}
+.module-tile:hover{transform:translateY(-3px);border-color:#9fc7bf;box-shadow:0 12px 25px #153c5012}.module-tile:hover:after{transform:scale(1.5)}
+.module-tile .ico{font-size:18px;color:#34867d;display:block;margin-bottom:8px}.module-tile b{display:block;font-size:10px;color:#193e51}.module-tile small{display:block;font-size:9px;color:#82919a;margin-top:4px;line-height:1.4}
+.module-drawer{margin-top:15px;border:1px solid #e1e9eb;background:#fff;border-radius:12px;padding:0 16px}
+.module-drawer summary{cursor:pointer;list-style:none;padding:14px 0;font-size:10px;font-weight:800;color:#315665;display:flex;justify-content:space-between;align-items:center}
+.module-drawer summary::-webkit-details-marker{display:none}.module-drawer summary:after{content:"＋";font-size:16px;color:#39877e}.module-drawer[open] summary:after{content:"−"}
+.module-drawer .module-grid{padding:0 0 15px;margin-top:0}
+@media(max-width:1050px){.map-layout,.dashboard-lower{grid-template-columns:1fr}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.institutional-strip{height:48px;padding:0 14px;gap:9px}.institutional-mark{width:30px;height:30px}.institutional-copy strong{font-size:9px}.institutional-copy span{font-size:8px}.topbar{top:0}.content{padding-top:20px}.map-panel{padding:14px}.map-stage{min-height:235px;padding:8px}.territory-illustration{height:215px}.donut-card{grid-template-columns:96px 1fr;padding:15px;gap:12px}.donut{width:92px;height:92px}.donut:before{inset:10px}.donut-center b{font-size:21px}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.module-tile{min-height:94px;padding:12px}.muni-bar{grid-template-columns:83px 1fr 20px}}
+@media(prefers-reduced-motion:reduce){.institutional-mark:before,.donut,.bar-fill,.trend-chart .line{animation:none!important;stroke-dashoffset:0!important}}
+
 </style></head><body>
 <div class="app">
 <aside class="sidebar">
@@ -77,6 +126,7 @@ h1{font-size:clamp(27px,3vw,35px);letter-spacing:-.045em;font-weight:760;color:#
 <div class="side-bottom">MEMORIA CLÍNICA · SERVICIO DE PEDIATRÍA<br>Prototipo de interfaz · Datos enteramente ficticios<br><br>Herramienta complementaria. No sustituye la historia clínica oficial.</div>
 </aside>
 <div class="main">
+<div class="institutional-strip"><div class="institutional-mark" aria-hidden="true"></div><div class="institutional-copy"><strong>HOSPITAL PEDIÁTRICO DOCENTE JOSÉ RAMÓN MARTÍNEZ ÁLVAREZ</strong><span>«Guardianes de la Salud de los niños Artemiseños» · Guanajay, Artemisa</span></div></div>
 <header class="topbar"><div class="crumb">HPJRM / <b id="crumb">Resumen general</b></div><div class="top-actions"><div class="online" id="apiStatus" aria-live="polite"><span class="dot"></span> Comprobando API de desarrollo…</div><div class="profile"><div class="avatar">JP</div><div><b style="font-size:11px;color:#294653">Profesional de prueba</b><small>Acceso simulado</small></div></div></div></header>
 <div class="content">
 <section id="page-home">
@@ -88,6 +138,64 @@ h1{font-size:clamp(27px,3vw,35px);letter-spacing:-.045em;font-weight:760;color:#
 <div class="card stat"><div class="stat-head"><span class="stat-label">Alertas clínicas</span><span class="stat-icon">⚑</span></div><div class="stat-num">4</div><div class="stat-foot">Escenarios ficticios</div></div>
 <div class="card stat"><div class="stat-head"><span class="stat-label">Informes de esta sesión</span><span class="stat-icon">↗</span></div><div class="stat-num" id="statReports">0</div><div class="stat-foot">Cambios locales no sincronizados</div></div>
 </div>
+
+<div class="map-layout">
+ <div class="card map-panel">
+  <div class="panel-head"><h2>Distribución territorial de pacientes</h2><span>Vista geográfica preliminar</span></div>
+  <div class="map-stage"><div class="map-grid"></div>
+   <div class="territory-illustration">
+    <svg viewBox="0 0 480 260" role="img" aria-label="Representación territorial preliminar de Artemisa con puntos municipales de demostración">
+     <defs><linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcece6"/><stop offset="1" stop-color="#c4ded5"/></linearGradient></defs>
+     <path d="M45 123 L72 91 L105 98 L126 70 L164 82 L190 55 L224 70 L249 46 L280 61 L314 42 L346 58 L371 49 L407 72 L424 105 L405 130 L421 155 L391 173 L375 203 L337 194 L310 219 L276 207 L247 226 L217 205 L185 218 L159 192 L126 199 L110 173 L78 179 L62 151 Z" fill="url(#land)" stroke="#75a99b" stroke-width="2.5"/>
+     <path d="M72 91 L126 70 L159 192 M126 70 L190 55 L217 205 M190 55 L249 46 L247 226 M249 46 L314 42 L276 207 M314 42 L371 49 L337 194 M371 49 L407 72 L391 173 M45 123 L159 125 L247 117 L424 105 M62 151 L185 150 L310 148 L421 155" fill="none" stroke="#a3c7bb" stroke-width="1.5" stroke-dasharray="3 3"/>
+     <g class="municipality-pin" onclick="selectMunicipality('Bahía Honda')"><circle cx="92" cy="110" r="7" fill="#d4a25c"/><text x="53" y="98">Bahía Honda</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('San Cristóbal')"><circle cx="92" cy="157" r="6" fill="#8bb8a9"/><text x="28" y="176">San Cristóbal</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('Candelaria')"><circle cx="151" cy="174" r="6" fill="#8bb8a9"/><text x="116" y="192">Candelaria</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('Artemisa')"><circle cx="208" cy="121" r="9" fill="#1e566c"/><text x="179" y="105">Artemisa</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('Guanajay')"><circle cx="274" cy="132" r="10" fill="#2d8b80"/><text x="254" y="116">Guanajay</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('Mariel')"><circle cx="332" cy="100" r="8" fill="#d4a25c"/><text x="318" y="85">Mariel</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('Bauta')"><circle cx="354" cy="143" r="6" fill="#8bb8a9"/><text x="349" y="164">Bauta</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('Caimito')"><circle cx="391" cy="117" r="6" fill="#8bb8a9"/><text x="386" y="102">Caimito</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('Alquízar')"><circle cx="215" cy="184" r="6" fill="#8bb8a9"/><text x="190" y="204">Alquízar</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('Güira de Melena')"><circle cx="278" cy="184" r="6" fill="#8bb8a9"/><text x="251" y="201">Güira de Melena</text></g>
+     <g class="municipality-pin" onclick="selectMunicipality('San Antonio de los Baños')"><circle cx="359" cy="184" r="6" fill="#8bb8a9"/><text x="345" y="205">San Antonio</text></g>
+    </svg>
+   </div>
+  </div>
+  <div class="map-legend"><span><i class="legend-dot" style="background:#1e566c"></i>Mayor concentración</span><span><i class="legend-dot" style="background:#2d8b80"></i>Concentración intermedia</span><span><i class="legend-dot" style="background:#d4a25c"></i>Menor concentración</span></div>
+  <div class="map-note">Representación cartográfica conceptual para definir la interfaz. Los límites municipales y las intensidades deberán sustituirse por cartografía geográfica validada y datos reales autorizados.</div>
+ </div>
+ <div class="geo-side">
+  <div class="card donut-card"><div class="donut"><div class="donut-center"><b>03</b><span>casos demo</span></div></div><div><div class="panel-head" style="margin-bottom:10px"><h2>Procedencia</h2></div><div class="muni-legend"><div class="muni-row"><i class="legend-dot" style="background:#1e566c"></i>Artemisa <b>1</b></div><div class="muni-row"><i class="legend-dot" style="background:#2d8b80"></i>Guanajay <b>1</b></div><div class="muni-row"><i class="legend-dot" style="background:#d4a25c"></i>Mariel <b>1</b></div></div></div></div>
+  <div class="card panel"><div class="panel-head"><h2>Municipios</h2><span>Ejemplo visual</span></div><div class="muni-bars">
+   <div class="muni-bar"><span>Artemisa</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">1</span></div>
+   <div class="muni-bar"><span>Guanajay</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">1</span></div>
+   <div class="muni-bar"><span>Mariel</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">1</span></div>
+   <div class="muni-bar"><span>Otros 8</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span class="bar-value">0</span></div>
+  </div></div>
+ </div>
+</div>
+<div class="dashboard-lower">
+ <div class="card panel"><div class="panel-head"><h2>Evolución de expedientes</h2><span>Serie ilustrativa · 2026</span></div>
+ <svg class="trend-chart" viewBox="0 0 600 170" preserveAspectRatio="none" role="img" aria-label="Gráfico ilustrativo de evolución de expedientes"><defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa596" stop-opacity=".28"/><stop offset="1" stop-color="#5aa596" stop-opacity="0"/></linearGradient></defs><path class="area" d="M10 130 C70 126 80 115 130 117 S210 93 260 100 S340 70 390 83 S470 48 520 56 S570 30 590 34 L590 160 L10 160Z"/><path class="line" d="M10 130 C70 126 80 115 130 117 S210 93 260 100 S340 70 390 83 S470 48 520 56 S570 30 590 34"/><circle class="point" cx="130" cy="117" r="4"/><circle class="point" cx="260" cy="100" r="4"/><circle class="point" cx="390" cy="83" r="4"/><circle class="point" cx="520" cy="56" r="4"/><circle class="point" cx="590" cy="34" r="4"/></svg><div class="map-note">La serie definitiva se calculará desde los registros autorizados y permitirá filtrar por mes, trimestre, año e histórico.</div></div>
+ <div class="card panel"><div class="panel-head"><h2>Indicadores epidemiológicos</h2><span>Acceso analítico</span></div><div class="risk-list"><div class="risk-row"><span class="risk-dot green"></span> Distribución por grupos de edad <b style="margin-left:auto">↗</b></div><div class="risk-row"><span class="risk-dot"></span> Diagnósticos y grupos de enfermedades <b style="margin-left:auto">↗</b></div><div class="risk-row"><span class="risk-dot red"></span> Reingresos y duración de estancias <b style="margin-left:auto">↗</b></div><div class="notice">Cada indicador permitirá abrir los registros que originan sus cifras, según permisos de acceso.</div></div></div>
+</div>
+<div class="module-grid">
+ <button class="module-tile" onclick="go('search')"><span class="ico">⌕</span><b>Pacientes</b><small>Directorio y fichas integrales</small></button>
+ <button class="module-tile" onclick="go('record')"><span class="ico">▤</span><b>Historias clínicas</b><small>Memoria longitudinal</small></button>
+ <button class="module-tile" onclick="go('update')"><span class="ico">＋</span><b>Hospitalizaciones</b><small>Ingresos y egresos</small></button>
+ <button class="module-tile" onclick="go('record')"><span class="ico">♡</span><b>Antecedentes</b><small>Historia personal y familiar</small></button>
+</div>
+<details class="module-drawer"><summary>Ver todos los módulos clínicos y administrativos</summary><div class="module-grid">
+ <button class="module-tile" onclick="go('record')"><span class="ico">⌁</span><b>Evolución clínica</b><small>Valoraciones y conductas</small></button>
+ <button class="module-tile" onclick="go('record')"><span class="ico">✚</span><b>Diagnósticos</b><small>Clasificación e historial</small></button>
+ <button class="module-tile" onclick="go('update')"><span class="ico">⚕</span><b>Tratamientos y procedimientos</b><small>Intervenciones registradas</small></button>
+ <button class="module-tile" onclick="go('reports')"><span class="ico">▥</span><b>Estadísticas del servicio</b><small>Indicadores y tendencias</small></button>
+ <button class="module-tile" onclick="go('reports')"><span class="ico">◷</span><b>Actividad reciente</b><small>Registro cronológico</small></button>
+ <button class="module-tile" onclick="go('admin')"><span class="ico">⚙</span><b>Administración</b><small>Profesionales y configuración</small></button>
+ <button class="module-tile" onclick="go('admin')"><span class="ico">◈</span><b>Auditoría y seguridad</b><small>Accesos y trazabilidad</small></button>
+ <button class="module-tile" onclick="go('admin')"><span class="ico">☷</span><b>Configuración</b><small>Parámetros del sistema</small></button>
+</div></details>
 <div class="two-col">
 <div class="card panel"><div class="panel-head"><h2>Movimientos de ejemplo</h2><span>Datos de ejemplo</span></div>
 <div class="activity"><div class="activity-icon">▤</div><div><b>Ingreso pediátrico documentado</b><p>Paciente demostrativo A · episodio ilustrativo</p></div><time>18 abr 2026</time></div>
@@ -190,4 +298,8 @@ async function checkApi(){
  }
 }
 checkApi();
+
+function selectMunicipality(name){toast("Municipio seleccionado: "+name+". El panel estadístico detallado se habilitará con cartografía y datos institucionales validados.");}
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".module-tile").forEach((el,i)=>el.style.setProperty("--tile-order",i));});
+
 </script></body></html>
