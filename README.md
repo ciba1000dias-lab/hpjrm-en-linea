@@ -8,15 +8,17 @@ Aplicación independiente para la memoria longitudinal del Servicio de Pediatrí
 - Formulario demostrativo de actualización.
 - Informes de modificación para Jefatura.
 - Módulo administrativo de interfaz, todavía sin autenticación productiva.
+- Indicador de conexión con la API de desarrollo; comprueba salud y conexión a D1, no consulta expedientes.
 
 ## Infraestructura de desarrollo creada
 - Base Cloudflare D1 independiente: `memoria-clinica-hpjrm-dev`.
 - Migración inicial en `database/migrations/0001_initial.sql`.
 - API Worker: `memoria-clinica-hpjrm-api-dev`.
 - Binding D1 `DB` verificado en el Worker.
+- Endpoint de salud: `https://memoria-clinica-hpjrm-api-dev.ciba-1000dias-125.workers.dev/health`.
 - Configuración reproducible en `worker/wrangler.toml`.
-- El esquema no contiene pacientes: solo estructura y configuración técnica.
-- El endpoint clínico permanece bloqueado; el acceso de Admin requiere un secreto que todavía no se ha configurado.
+- Esquema creado y verificado; no contiene pacientes ni profesionales reales.
+- Interfaz publicada en Vercel: `https://memoria-clinica-hpjrm.vercel.app`.
 
 ## Modelo de datos
 - Profesionales autorizados.
@@ -27,7 +29,7 @@ Aplicación independiente para la memoria longitudinal del Servicio de Pediatrí
 - Eliminación lógica, nunca borrado físico del paciente.
 
 ## Estado
-La interfaz inicial sigue siendo demostrativa. La persistencia y el Worker de desarrollo ya están creados, pero la aplicación web todavía no está conectada a la API. No existe autenticación institucional verificada ni está habilitado el acceso a datos clínicos reales.
+La infraestructura inicial está desplegada y la interfaz comprueba el estado de la API. La aplicación todavía conserva los datos ficticios en el navegador y **no realiza altas, consultas ni modificaciones clínicas en D1**. No existe autenticación institucional verificada ni está habilitado el acceso a datos clínicos reales.
 
 ## Requisitos antes del uso clínico
 1. Autenticación institucional verificable y autorización por roles.
