@@ -1,0 +1,58 @@
+# Plan de pruebas · API Memoria Clínica HPJRM
+
+> Ejecutar únicamente en el entorno `-dev`, con datos ficticios. No usar pacientes reales.
+
+## Estado de la prueba
+- [x] Despliegue del Worker completado.
+- [x] Binding `DB` asociado a la base D1 de desarrollo.
+- [x] Esquema D1 verificado: tablas principales presentes.
+- [x] Recuento inicial verificado: pacientes, antecedentes, eventos y profesionales en cero.
+- [x] Acceso clínico configurado como deshabilitado.
+- [ ] Prueba HTTP de extremo a extremo desde cliente externo.
+- [ ] Pruebas CRUD con token de desarrollo temporal y profesional ficticio.
+- [ ] Pruebas automatizadas de concurrencia, duplicados y correcciones.
+- [ ] Prueba de respaldo y restauración.
+
+## Comprobación pública no clínica
+```bash
+curl -i https://memoria-clinica-hpjrm-api-dev.ciba-1000dias-125.workers.dev/health
+```
+Esperado: HTTP 200, estado `ok`, base `connected` y `clinical_access: false`.
+
+Una petición a una ruta clínica sin autenticación debe responder HTTP 423. Esta respuesta es intencional y debe mantenerse mientras no exista autenticación institucional aprobada.
+
+## Pruebas clínicas en entorno ficticio
+Solo después de configurar temporalmente los secretos de desarrollo y registrar un profesional ficticio activo:
+
+```bash
+export API='https://memoria-clinica-hpjrm-api-dev.ciba-1000dias-125.workers.dev'
+export TOKEN='<token-de-desarrollo>'
+export PROFESSIONAL_ID='<uuid-profesional-ficticio>'
+
+curl -i -H "Authorization: Bearer $TOKEN" \
+  -H "X-Professional-ID: $PROFESSIONAL_ID" \
+  "$API/api/patients?birth_date=2026-02-14"
+
+curl -i -X POST "$API/api/patients" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "X-Professional-ID: $PROFESSIONAL_ID" \
+  -H 'Content-Type: application/json' \
+  -d '{"full_name":"Paciente Ficticio de Prueba","birth_date":"2026-02-14","sex":"M"}'
+```
+
+El código esperado para la fecha de ejemplo es `260214`. Si se intenta crear otra ficha con el mismo nombre y fecha, la API debe responder `409 possible_duplicate` salvo que se confirme expresamente la excepción para probar homónimos o gemelos.
+
+## Casos obligatorios
+1. Dos gemelos con igual fecha y código AAMMDD deben conservar UUID diferentes.
+2. Búsqueda por fecha debe mostrar todos los nacidos ese día.
+3. Búsqueda por nombre debe permitir distinguir homónimos.
+4. Antecedentes y eventos deben conservar autor, fecha, origen HPJRM y registro anterior supersedido.
+5. No se deben aceptar eventos de origen externo al HPJRM.
+6. La auditoría y los accesos deben registrar cada operación.
+7. Profesional inactivo no debe poder acceder.
+8. Token ausente o incorrecto debe bloquear el acceso.
+9. No debe existir borrado físico ni modificación silenciosa de registros históricos.
+10. Restaurar un respaldo en un entorno separado y comparar conteos e integridad.
+
+## Limitación de identidad
+La cabecera `X-Professional-ID` identifica el profesional seleccionado, pero puede falsificarse si se usa un token compartido. Esta implementación solo permite pruebas técnicas. No usar para expedientes reales hasta integrar autenticación individual verificable.
