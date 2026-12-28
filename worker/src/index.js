@@ -19,7 +19,7 @@ async function audit(env,actor,action,entityType,entityId,before,after,reason=nu
 }
 async function accessLog(env,request,actor,action,resourceType=null,resourceId=null,outcome="success"){
  await env.DB.prepare("INSERT INTO access_logs(id,professional_id,selected_name,action,resource_type,resource_id,outcome,access_method,user_agent) VALUES(?,?,?,?,?,?,?,?,?)")
- .bind(id(),actor?.id||null,actor?.display_name||null,action,resourceType,resourceId,outcome,"shared_token_name_selection_unverified",(request.headers.get("User-Agent")||"").slice(0,250)).run();
+ .bind(id(),actor?.id||null,actor?.display_name||null,action,resourceType,resourceId,outcome,"personal_code_email_verified",(request.headers.get("User-Agent")||"").slice(0,250)).run();
 }
 async function clinicalActor(request,env){return await resolveClinicalActor(request,env);}
 function bad(message,status=400){return json({error:message},status);}
@@ -43,10 +43,10 @@ export default {
     const body=await request.json().catch(()=>null);
     if(!body||!clean(body.display_name)||!clean(body.email))return bad("display_name_and_email_required");
     const role=body.professional_role==="admin"?"admin":"clinico",professionalId=id(),email=clean(body.email).toLowerCase();
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return bad("invalid_email");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return bad("invalid_email");
     const after={id:professionalId,display_name:clean(body.display_name),email,professional_role:role,active:1};
     await env.DB.batch([
-     env.DB.prepare("undefined").bind(professionalId,after.display_name,role),
+     env.DB.prepare("INSERT INTO professionals(id,display_name,email,professional_role,active) VALUES(?,?,?,?,1)").bind(professionalId,after.display_name,email,role),
      env.DB.prepare("INSERT INTO audit_log(id,actor_label,action,entity_type,entity_id,after_json) VALUES(?,?,?,?,?,?)").bind(id(),"admin_token","professional_created","professional",professionalId,JSON.stringify(after))
     ]);
     return json({professional:after},201);
