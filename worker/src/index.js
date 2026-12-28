@@ -70,7 +70,8 @@ export default {
     }
     await env.DB.batch([
      env.DB.prepare("UPDATE professionals SET display_name=?,email=?,professional_role=?,active=?,auth_code_hash=CASE WHEN email<>? THEN NULL ELSE auth_code_hash END,email_verified_at=CASE WHEN email<>? THEN NULL ELSE email_verified_at END,pending_code_hash=NULL,auth_version=CASE WHEN email<>? THEN auth_version+1 ELSE auth_version END,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(after.display_name,after.email,after.professional_role,after.active,after.email,after.email,after.email,professionalId),
-     env.DB.prepare("INSERT INTO audit_log(id,actor_label,action,entity_type,entity_id,before_json,after_json) VALUES(?,?,?,?,?,?,?)").bind(id(),"admin_token",method==="DELETE"?"professional_deactivated":"professional_updated","professional",professionalId,JSON.stringify(before),JSON.stringify(after))
+     env.DB.prepare("INSERT INTO audit_log(id,actor_label,action,entity_type,entity_id,before_json,after_json) VALUES(?,?,?,?,?,?,?)").bind(id(),"admin_token",method==="DELETE"?"professional_deactivated":"professional_updated","professional",professionalId,JSON.stringify(before),JSON.stringify(after)),
+     env.DB.prepare("UPDATE auth_sessions SET revoked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE professional_id=? AND revoked_at IS NULL AND (?=0 OR ?<>?)").bind(professionalId,after.active,after.email,before.email)
     ]);
     return json({professional:after});
    }
