@@ -63,7 +63,7 @@ export default {
      const displayName=body.display_name===undefined?before.display_name:clean(body.display_name);
      if(!displayName)return bad("invalid_display_name");
      const email=body.email===undefined?before.email:clean(body.email).toLowerCase();
-     if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return bad("invalid_email");
+     if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return bad("invalid_email");
      const role=body.professional_role===undefined?before.professional_role:(body.professional_role==="admin"?"admin":"clinico");
      const active=body.active===undefined?before.active:(body.active===true||body.active===1?1:0);
      after={...before,display_name:displayName,email,professional_role:role,active};
