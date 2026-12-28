@@ -9,7 +9,12 @@
 - [x] Recuento inicial verificado: pacientes, antecedentes, eventos y profesionales en cero.
 - [x] Acceso clínico configurado como deshabilitado.
 - [ ] Prueba HTTP de extremo a extremo desde cliente externo.
-- [ ] Pruebas CRUD con token de desarrollo temporal y profesional ficticio.
+- [ ] Verificar que /health refleje el valor real de CLINICAL_ACCESS_ENABLED.
+- [ ] Pruebas de correo Gmail: renovación OAuth, OTP inicial y alerta de acceso.
+- [ ] Pruebas de registro, confirmación OTP, llave permanente, login, logout y recuperación.
+- [ ] Confirmar que dos confirmaciones simultáneas del mismo OTP no puedan emitir dos llaves.
+- [ ] Verificar bloqueo por intentos, expiración de OTP, expiración/revocación de sesión y profesional inactivo.
+- [ ] Pruebas CRUD con token de desarrollo temporal y profesional ficticio, únicamente con acceso clínico habilitado temporalmente en dev.
 - [ ] Pruebas automatizadas de concurrencia, duplicados y correcciones.
 - [ ] Prueba de respaldo y restauración.
 
@@ -17,9 +22,11 @@
 ```bash
 curl -i https://memoria-clinica-hpjrm-api-dev.ciba-1000dias-125.workers.dev/health
 ```
-Esperado: HTTP 200, estado `ok`, base `connected` y `clinical_access: false`.
+Esperado en el entorno actual: HTTP 200, estado `ok`, base `connected` y `clinical_access: false`. El campo `clinical_access` debe reflejar exactamente si la variable `CLINICAL_ACCESS_ENABLED` del Worker vale `true`; no debe confundirse con el estado de la base D1.
 
 Una petición a una ruta clínica sin autenticación debe responder HTTP 423. Esta respuesta es intencional y debe mantenerse mientras no exista autenticación institucional aprobada.
+
+La confirmación de un OTP debe reclamar y consumir el desafío de forma atómica antes de emitir la llave personal. Si la entrega del correo falla después de consumir el desafío, el profesional debe solicitar un OTP nuevo; el desafío anterior no se reutiliza.
 
 ## Pruebas clínicas en entorno ficticio
 Solo después de configurar temporalmente los secretos de desarrollo y registrar un profesional ficticio activo:
