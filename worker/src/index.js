@@ -28,8 +28,9 @@ export default {
   const url=new URL(request.url),path=url.pathname,method=request.method;
   if(method==="OPTIONS")return new Response(null,{status:204,headers:corsHeaders});
   if(path==="/health"&&method==="GET"){
-   try{const row=await env.DB.prepare("SELECT config_value FROM app_config WHERE config_key='schema_version'").first();return json({service:"memoria-clinica-hpjrm-api",status:"ok",database:row?"connected":"not_initialized",clinical_access:false});}
-   catch{return json({service:"memoria-clinica-hpjrm-api",status:"degraded",database:"unavailable",clinical_access:false},503);}
+   const clinicalAccess=env.CLINICAL_ACCESS_ENABLED==="true";
+   try{const row=await env.DB.prepare("SELECT config_value FROM app_config WHERE config_key='schema_version'").first();return json({service:"memoria-clinica-hpjrm-api",status:"ok",database:row?"connected":"not_initialized",clinical_access:clinicalAccess});}
+   catch{return json({service:"memoria-clinica-hpjrm-api",status:"degraded",database:"unavailable",clinical_access:clinicalAccess},503);}
   }
 
   const authResponse=await handleAuthRoute(request,env);if(authResponse)return authResponse;
@@ -183,7 +184,7 @@ export default {
     }
     return json({error:"clinical_route_not_found"},404);
    }catch(error){
-    return json({error:"internal_error",message:"No se pudo completar la operación. El evento quedó registrado en los logs técnicos."},500);
+    return json({error:"internal_error",message:"No se pudo completar la operación. Verifica la conectividad e inténtalo más tarde."},500);
    }
   }
   return json({error:"not_found"},404);
