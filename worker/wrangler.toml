@@ -1,0 +1,8 @@
+name = "memoria-clinica-hpjrm-api-dev"
+main = "src/index.js"
+compatibility_date = "2026-12-27"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "memoria-clinica-hpjrm-dev"
+database_id = "678fb63d-ecf0-4409-9cbd-c588848ee611"
