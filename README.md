@@ -1,25 +1,41 @@
 # HPJRM en línea · Memoria Clínica
 
-Primera entrega: prototipo web móvil de Memoria Clínica HPJRM.
+Aplicación independiente para la memoria longitudinal del Servicio de Pediatría del Hospital Pediátrico Docente José Ramón Martínez Álvarez.
 
-## Incluye
-- Inicio y navegación entre secciones.
-- Búsqueda en registros ficticios por código o historia de demostración.
-- Ficha longitudinal con secuencia de ingresos, factores de riesgo, complicaciones y observaciones.
-- Formulario de actualización clínica de demostración.
-- Bandeja local de informes de modificación para Jefatura.
+## Interfaz existente
+- Resumen y navegación por secciones.
+- Búsqueda y ficha longitudinal con datos exclusivamente ficticios.
+- Formulario demostrativo de actualización.
+- Informes de modificación para Jefatura.
+- Módulo administrativo de interfaz, todavía sin autenticación productiva.
+
+## Infraestructura de desarrollo creada
+- Base Cloudflare D1 independiente: `memoria-clinica-hpjrm-dev`.
+- Migración inicial en `database/migrations/0001_initial.sql`.
+- API Worker: `memoria-clinica-hpjrm-api-dev`.
+- Binding D1 `DB` verificado en el Worker.
+- Configuración reproducible en `worker/wrangler.toml`.
+- El esquema no contiene pacientes: solo estructura y configuración técnica.
+- El endpoint clínico permanece bloqueado; el acceso de Admin requiere un secreto que todavía no se ha configurado.
+
+## Modelo de datos
+- Profesionales autorizados.
+- Pacientes con UUID interno y código AAMMDD no único, para contemplar gemelos.
+- Hechos clínicos y eventos longitudinales.
+- Registro de accesos y auditoría append-only.
+- Correcciones mediante nuevos registros relacionados; sin sobrescritura silenciosa.
+- Eliminación lógica, nunca borrado físico del paciente.
 
 ## Estado
-Esta entrega es un **prototipo de interfaz**. No está conectada a una base de datos, autenticación, API ni Dashboard institucional. Los cambios se conservan solo durante la sesión abierta del navegador. No introducir datos reales ni identificables de pacientes.
+La interfaz inicial sigue siendo demostrativa. La persistencia y el Worker de desarrollo ya están creados, pero la aplicación web todavía no está conectada a la API. No existe autenticación institucional verificada ni está habilitado el acceso a datos clínicos reales.
 
 ## Requisitos antes del uso clínico
-1. Alojamiento institucional autorizado y HTTPS.
-2. Autenticación individual y control de roles.
-3. Identificación inequívoca del paciente y prevención de homónimos.
-4. API y base de datos central con cifrado, copias de seguridad y auditoría inmutable.
-5. Control de concurrencia, validación y revisión de cambios.
-6. Integración autenticada con el Dashboard HPJRM, mostrando informes solo cuando existan modificaciones.
-7. Evaluación institucional de privacidad, seguridad y gobernanza de datos pediátricos.
+1. Autenticación institucional verificable y autorización por roles.
+2. Pruebas de seguridad, privacidad, concurrencia y trazabilidad.
+3. Validación clínica del modelo de datos y de los formularios.
+4. Copias de seguridad y prueba documentada de recuperación.
+5. Integración de correo institucional para avisos de acceso y modificaciones.
+6. Integración autenticada con el Dashboard HPJRM.
+7. Aprobación institucional para el tratamiento de datos pediátricos.
 
-## Publicación
-El archivo `index.html` es una página estática. La publicación requiere configurar un alojamiento y un dominio institucional; este repositorio no tiene un despliegue activo confirmado.
+Consulta `docs/SEGURIDAD.md` antes de cualquier prueba que pueda involucrar datos reales.
