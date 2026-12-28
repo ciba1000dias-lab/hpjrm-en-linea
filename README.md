@@ -18,6 +18,8 @@ Aplicación independiente para la memoria longitudinal del Servicio de Pediatrí
 - Endpoint de salud: `https://memoria-clinica-hpjrm-api-dev.ciba-1000dias-125.workers.dev/health`.
 - Configuración reproducible en `worker/wrangler.toml`.
 - Esquema creado y verificado; no contiene pacientes ni profesionales reales.
+- API administrativa preparada para listar, crear, modificar y desactivar profesionales, además de consultar auditoría y accesos.
+- Rutas administrativas protegidas por el secreto `ADMIN_TOKEN`, todavía no configurado.
 - Interfaz publicada en Vercel: `https://memoria-clinica-hpjrm.vercel.app`.
 
 ## Modelo de datos
@@ -29,7 +31,7 @@ Aplicación independiente para la memoria longitudinal del Servicio de Pediatrí
 - Eliminación lógica, nunca borrado físico del paciente.
 
 ## Estado
-La infraestructura inicial está desplegada y la interfaz comprueba el estado de la API. La aplicación todavía conserva los datos ficticios en el navegador y **no realiza altas, consultas ni modificaciones clínicas en D1**. No existe autenticación institucional verificada ni está habilitado el acceso a datos clínicos reales.
+La infraestructura inicial está desplegada y la interfaz comprueba el estado de la API. La aplicación todavía conserva los datos ficticios en el navegador y **no realiza altas, consultas ni modificaciones clínicas en D1**. La API administrativa está desplegada, pero no puede utilizarse hasta configurar su secreto de acceso. No existe autenticación institucional verificada ni está habilitado el acceso a datos clínicos reales.
 
 ## Requisitos antes del uso clínico
 1. Autenticación institucional verificable y autorización por roles.
