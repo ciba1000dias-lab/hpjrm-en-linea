@@ -7,7 +7,7 @@ Este es un entorno de desarrollo. La base D1 `memoria-clinica-hpjrm-dev` contien
 La selección de un nombre profesional no verifica identidad. No equivale a autenticación individual ni permite atribuir con certeza una consulta o modificación. Por tanto:
 - Las rutas clínicas permanecen bloqueadas por defecto.
 - No se habilitará acceso a expedientes reales con selección de nombre como único control.
-- La API exige además un token global de desarrollo y un profesional activo identificado por cabecera. Esa cabecera también puede falsificarse: **no constituye autenticación individual**.
+- Se incorporó autenticación individual por correo verificado y código personal permanente. Las rutas clínicas usan una sesión revocable emitida tras validar ese código; la identidad depende de que el correo individual pertenezca realmente al profesional autorizado.
 - No activar `CLINICAL_ACCESS_ENABLED` ni configurar un token para uso clínico real hasta que exista autenticación institucional verificable.
 - El secreto administrativo `ADMIN_TOKEN` debe configurarse solo como secreto del Worker, nunca en GitHub ni en el navegador.
 - La habilitación real requiere aprobación institucional, revisión de privacidad, pruebas de seguridad y verificación de respaldos y recuperación.
@@ -22,7 +22,7 @@ La selección de un nombre profesional no verifica identidad. No equivale a aute
 - `GET|POST|PATCH|DELETE /api/admin/professionals` (PATCH/DELETE sobre un UUID): gestión administrativa, protegida por `ADMIN_TOKEN`.
 - `GET /api/admin/audit` y `GET /api/admin/access-logs`: consulta de trazabilidad, protegidas por `ADMIN_TOKEN`.
 
-Las rutas clínicas requieren token global y profesional activo. El backend no está integrado todavía con la interfaz web. Los registros de antecedentes y eventos son append-only; las correcciones se incorporan como nuevos registros vinculados mediante `supersedes_id`. El código AAMMDD no es único: gemelos comparten fecha y código y se distinguen mediante UUID y nombre.
+Las rutas clínicas requieren una sesión revocable emitida tras validar el código personal, además de que `CLINICAL_ACCESS_ENABLED=true`. El backend de autenticación está incorporado al Worker y el esquema D1 fue migrado; el backend todavía no está integrado con la interfaz web. El envío real de correo requiere configurar un dominio emisor en Cloudflare Email Service y los secretos del Worker. Ver `docs/AUTENTICACION.md`. Los registros de antecedentes y eventos son append-only; las correcciones se incorporan como nuevos registros vinculados mediante `supersedes_id`. El código AAMMDD no es único: gemelos comparten fecha y código y se distinguen mediante UUID y nombre.
 
 ## Datos y trazabilidad
 - Solo se admiten hechos y eventos cuyo origen se fija en HPJRM.
@@ -32,7 +32,7 @@ Las rutas clínicas requieren token global y profesional activo. El backend no e
 - No se deben introducir nombres, historias clínicas, fechas de nacimiento ni otros identificadores reales en desarrollo.
 
 ## Pruebas obligatorias antes de producción
-1. Autenticación institucional real, sesiones revocables y autorización por rol.
+1. Verificación de que cada correo individual corresponde al profesional autorizado, sesiones revocables y autorización por rol.
 2. Pruebas de acceso indebido, suplantación, CSRF/CORS, validación de entradas y límites de consulta.
 3. Pruebas de gemelos, duplicados, fechas, concurrencia y correcciones.
 4. Cifrado en tránsito y en reposo, políticas de retención y acceso mínimo.
