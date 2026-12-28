@@ -49,7 +49,10 @@ async function finishChallenge(env,email,purpose,otp){
  const p=await env.DB.prepare("SELECT id,display_name,active FROM professionals WHERE lower(email)=?").bind(email).first();
  const c=p&&await env.DB.prepare("SELECT id,code_hash,expires_at,attempts FROM auth_challenges WHERE professional_id=? AND purpose=? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(p.id,purpose).first();
  if(!p||p.active!==1||!c||c.expires_at<=new Date().toISOString()||c.attempts>=5)return {error:"invalid_or_expired_code",status:400};
- if(!safeEqual(await hash(env,otp),c.code_hash)){await env.DB.prepare("UPDATE auth_challenges SET attempts=attempts+1 WHERE id=?").bind(c.id).run();return {error:"invalid_or_expired_code",status:400};}
+ if(!safeEqual(await hash(env,otp),c.code_hash)){await env.DB.prepare("UPDATE auth_challenges SET attempts=attempts+1 WHERE id=? AND consumed_at IS NULL AND attempts<5").bind(c.id).run();return {error:"invalid_or_expired_code",status:400};}
+ // Reclamar el desafío de forma atómica para impedir que dos confirmaciones concurrentes emitan llaves distintas.
+ const claim=await env.DB.prepare("UPDATE auth_challenges SET consumed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND consumed_at IS NULL AND attempts<5 AND expires_at>?").bind(c.id,new Date().toISOString()).run();
+ if(!claim.meta?.changes)return {error:"invalid_or_expired_code",status:400};
  const personal=randomString(16,"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"),display=personal.match(/.{1,4}/g).join("-"),personalHash=await hash(env,personal);
  await env.DB.prepare("UPDATE professionals SET pending_code_hash=? WHERE id=?").bind(personalHash,p.id).run();
  try{
@@ -59,7 +62,6 @@ async function finishChallenge(env,email,purpose,otp){
  }catch(e){await env.DB.prepare("UPDATE professionals SET pending_code_hash=NULL WHERE id=?").bind(p.id).run();return {error:"email_delivery_failed",status:503};}
  await env.DB.batch([
   env.DB.prepare("UPDATE professionals SET auth_code_hash=pending_code_hash,pending_code_hash=NULL,email_verified_at=COALESCE(email_verified_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')),code_issued_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),failed_login_attempts=0,locked_until=NULL,auth_version=auth_version+1 WHERE id=?").bind(p.id),
-  env.DB.prepare("UPDATE auth_challenges SET consumed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(c.id),
   env.DB.prepare("UPDATE auth_sessions SET revoked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE professional_id=? AND revoked_at IS NULL").bind(p.id)
  ]);
  return {ok:true,message:purpose==="register"?"Código personal enviado al correo registrado.":"Nuevo código enviado; el anterior quedó invalidado."};
