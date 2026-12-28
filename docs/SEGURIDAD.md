@@ -1,31 +1,41 @@
 # Seguridad y condiciones de uso · Memoria Clínica HPJRM
 
-## Estado actual
+## Estado
+Este es un entorno de desarrollo. La base D1 `memoria-clinica-hpjrm-dev` contiene el esquema técnico y configuración, no pacientes ni profesionales reales. El Worker `memoria-clinica-hpjrm-api-dev` está desplegado y enlazado a D1.
 
-Este entorno es exclusivamente de desarrollo. La base D1 `memoria-clinica-hpjrm-dev` contiene estructura y configuración técnica, no pacientes ni información clínica real.
-
-El Worker `memoria-clinica-hpjrm-api-dev` está desplegado y enlazado a esa base. El endpoint de salud solo informa el estado del servicio y de la conexión.
-
-## Acceso clínico bloqueado
-
-La decisión funcional de mostrar una lista de profesionales y permitir seleccionar un nombre **no verifica la identidad de quien utiliza el sistema**. Por tanto, no equivale a autenticación individual ni permite atribuir con certeza una consulta o modificación a una persona.
-
-Por seguridad:
+## Acceso clínico cerrado
+La selección de un nombre profesional no verifica identidad. No equivale a autenticación individual ni permite atribuir con certeza una consulta o modificación. Por tanto:
 - Las rutas clínicas permanecen bloqueadas por defecto.
 - No se habilitará acceso a expedientes reales con selección de nombre como único control.
-- Antes de abrir el acceso se necesita un mecanismo institucional verificable de autenticación y autorización.
-- El token administrativo debe configurarse como secreto del Worker, nunca en el repositorio ni en el navegador.
-- La habilitación de datos reales requiere aprobación institucional, pruebas de seguridad, revisión de privacidad y comprobación de copias de respaldo y recuperación.
+- La API exige además un token global de desarrollo y un profesional activo identificado por cabecera. Esa cabecera también puede falsificarse: **no constituye autenticación individual**.
+- No activar `CLINICAL_ACCESS_ENABLED` ni configurar un token para uso clínico real hasta que exista autenticación institucional verificable.
+- El secreto administrativo `ADMIN_TOKEN` debe configurarse solo como secreto del Worker, nunca en GitHub ni en el navegador.
+- La habilitación real requiere aprobación institucional, revisión de privacidad, pruebas de seguridad y verificación de respaldos y recuperación.
 
-## Modelo de datos
+## Rutas implementadas
+- `GET /health`: estado del servicio y conexión D1, sin datos clínicos.
+- `GET /api/patients?birth_date=YYYY-MM-DD&name=...&hc_code=AAMMDD`: búsqueda.
+- `POST /api/patients`: alta, con comprobación de posible duplicado y confirmación explícita para casos homónimos/gemelos.
+- `GET /api/patients/{uuid}`: ficha con antecedentes y eventos.
+- `GET|POST /api/patients/{uuid}/facts`: consulta y alta de antecedentes/hechos.
+- `GET|POST /api/patients/{uuid}/events`: consulta y alta de hospitalizaciones y otros eventos HPJRM.
+- `GET|POST|PATCH|DELETE /api/admin/professionals` (PATCH/DELETE sobre un UUID): gestión administrativa, protegida por `ADMIN_TOKEN`.
+- `GET /api/admin/audit` y `GET /api/admin/access-logs`: consulta de trazabilidad, protegidas por `ADMIN_TOKEN`.
 
-- UUID interno independiente por paciente.
-- Código AAMMDD derivado de la fecha de nacimiento, no único: permite distinguir gemelos y otros nacimientos múltiples mediante nombre y UUID.
-- Antecedentes y hospitalizaciones separados en registros longitudinales.
-- Eventos clínicos y hechos con correcciones por supersesión, sin sobrescritura silenciosa.
-- Auditoría y accesos append-only.
-- Eliminación lógica de pacientes; no se permite borrado físico.
+Las rutas clínicas requieren token global y profesional activo. El backend no está integrado todavía con la interfaz web. Los registros de antecedentes y eventos son append-only; las correcciones se incorporan como nuevos registros vinculados mediante `supersedes_id`. El código AAMMDD no es único: gemelos comparten fecha y código y se distinguen mediante UUID y nombre.
 
-## No hacer
+## Datos y trazabilidad
+- Solo se admiten hechos y eventos cuyo origen se fija en HPJRM.
+- Auditoría y accesos son append-only.
+- No se permite borrado físico de pacientes.
+- Los cambios demográficos de paciente no están habilitados en la API clínica actual.
+- No se deben introducir nombres, historias clínicas, fechas de nacimiento ni otros identificadores reales en desarrollo.
 
-No cargar nombres, números de historia clínica, fechas de nacimiento ni otros datos identificables de pacientes en este entorno de desarrollo. No compartir tokens ni credenciales por chat o en el repositorio.
+## Pruebas obligatorias antes de producción
+1. Autenticación institucional real, sesiones revocables y autorización por rol.
+2. Pruebas de acceso indebido, suplantación, CSRF/CORS, validación de entradas y límites de consulta.
+3. Pruebas de gemelos, duplicados, fechas, concurrencia y correcciones.
+4. Cifrado en tránsito y en reposo, políticas de retención y acceso mínimo.
+5. Copias de seguridad y restauración probada.
+6. Avisos institucionales y revisión de auditoría.
+7. Aprobación institucional para el tratamiento de datos pediátricos.
