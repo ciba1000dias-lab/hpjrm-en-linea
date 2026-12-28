@@ -136,6 +136,20 @@ h1{font-size:clamp(27px,3vw,35px);letter-spacing:-.045em;font-weight:760;color:#
 .record-empty b{display:block;color:#355d68;margin-bottom:6px}
 @media(max-width:720px){.record-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.record-summary .summary-chip:first-child{grid-column:1/-1}.record-kv{grid-template-columns:1fr}.record-event summary{padding:12px}}
 
+
+/* Mapa territorial basado en imagen cartográfica real, sin geometrías ficticias */
+.map-stage-real{display:flex;align-items:center;justify-content:center;min-height:0;padding:18px;background:linear-gradient(145deg,#f7faf9,#edf3f2);overflow:hidden}
+.territory-image{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.territory-image img{display:block;width:100%;height:auto;max-height:470px;object-fit:contain;border-radius:8px;filter:drop-shadow(0 7px 12px rgba(26,53,65,.10))}
+.territory-image figcaption{font-size:10px;color:#71838d;text-align:center}
+.municipality-selector{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0 10px}
+.municipality-choice{border:1px solid #dce6e8;background:#fff;color:#35515e;border-radius:8px;padding:9px 8px;font-size:10px;font-weight:650;min-height:36px;transition:all .18s ease}
+.municipality-choice:hover,.municipality-choice.active{border-color:#287f7a;background:#e8f3f0;color:#155b58;box-shadow:0 3px 10px #12324710}
+.municipality-detail{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;border:1px solid #dce8e6;border-radius:10px;background:#f7fbfa}
+.municipality-detail strong{display:block;font-size:14px;color:#15394e;margin:3px 0}
+.municipality-detail small{display:block;color:#71838d;font-size:10px}
+@media(max-width:720px){.map-stage-real{padding:9px}.territory-image img{max-height:none}.municipality-selector{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.municipality-choice{font-size:10px;padding:8px 5px}.municipality-detail{align-items:flex-start}}
+
 </style></head><body>
 <div class="app">
 <aside class="sidebar">
@@ -166,29 +180,29 @@ h1{font-size:clamp(27px,3vw,35px);letter-spacing:-.045em;font-weight:760;color:#
 
 <div class="map-layout">
  <div class="card map-panel">
-  <div class="panel-head"><h2>Distribución territorial de pacientes</h2><span>Vista geográfica preliminar</span></div>
-  <div class="map-stage"><div class="map-grid"></div>
-   <div class="territory-illustration">
-    <svg viewBox="0 0 480 260" role="img" aria-label="Representación territorial preliminar de Artemisa con puntos municipales de demostración">
-     <defs><linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcece6"/><stop offset="1" stop-color="#c4ded5"/></linearGradient></defs>
-     <path d="M45 123 L72 91 L105 98 L126 70 L164 82 L190 55 L224 70 L249 46 L280 61 L314 42 L346 58 L371 49 L407 72 L424 105 L405 130 L421 155 L391 173 L375 203 L337 194 L310 219 L276 207 L247 226 L217 205 L185 218 L159 192 L126 199 L110 173 L78 179 L62 151 Z" fill="url(#land)" stroke="#75a99b" stroke-width="2.5"/>
-     <path d="M72 91 L126 70 L159 192 M126 70 L190 55 L217 205 M190 55 L249 46 L247 226 M249 46 L314 42 L276 207 M314 42 L371 49 L337 194 M371 49 L407 72 L391 173 M45 123 L159 125 L247 117 L424 105 M62 151 L185 150 L310 148 L421 155" fill="none" stroke="#a3c7bb" stroke-width="1.5" stroke-dasharray="3 3"/>
-     <g class="municipality-pin" onclick="selectMunicipality('Bahía Honda')"><circle cx="92" cy="110" r="7" fill="#d4a25c"/><text x="53" y="98">Bahía Honda</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('San Cristóbal')"><circle cx="92" cy="157" r="6" fill="#8bb8a9"/><text x="28" y="176">San Cristóbal</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('Candelaria')"><circle cx="151" cy="174" r="6" fill="#8bb8a9"/><text x="116" y="192">Candelaria</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('Artemisa')"><circle cx="208" cy="121" r="9" fill="#1e566c"/><text x="179" y="105">Artemisa</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('Guanajay')"><circle cx="274" cy="132" r="10" fill="#2d8b80"/><text x="254" y="116">Guanajay</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('Mariel')"><circle cx="332" cy="100" r="8" fill="#d4a25c"/><text x="318" y="85">Mariel</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('Bauta')"><circle cx="354" cy="143" r="6" fill="#8bb8a9"/><text x="349" y="164">Bauta</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('Caimito')"><circle cx="391" cy="117" r="6" fill="#8bb8a9"/><text x="386" y="102">Caimito</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('Alquízar')"><circle cx="215" cy="184" r="6" fill="#8bb8a9"/><text x="190" y="204">Alquízar</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('Güira de Melena')"><circle cx="278" cy="184" r="6" fill="#8bb8a9"/><text x="251" y="201">Güira de Melena</text></g>
-     <g class="municipality-pin" onclick="selectMunicipality('San Antonio de los Baños')"><circle cx="359" cy="184" r="6" fill="#8bb8a9"/><text x="345" y="205">San Antonio</text></g>
-    </svg>
-   </div>
+  <div class="panel-head"><h2>Distribución territorial de pacientes</h2><span>Mapa político-administrativo · Artemisa</span></div>
+  <div class="map-stage map-stage-real">
+   <figure class="territory-illustration territory-image">
+    <img src="https://4.bp.blogspot.com/-gpJZ-_SDVTs/WnB3oAOZPNI/AAAAAAAAS7Y/D74dBFz9fDIcZ112FjREU868WUWVJFWIgCLcBGAs/s1600/Mapa_de_la_provincia_de_Artemisa_Cuba.jpg" alt="Mapa político-administrativo de la provincia Artemisa con sus once municipios diferenciados por colores y sus límites territoriales" loading="eager" decoding="async">
+    <figcaption>División político-administrativa de Artemisa · 11 municipios</figcaption>
+   </figure>
   </div>
-  <div class="map-legend"><span><i class="legend-dot" style="background:#1e566c"></i>Mayor concentración</span><span><i class="legend-dot" style="background:#2d8b80"></i>Concentración intermedia</span><span><i class="legend-dot" style="background:#d4a25c"></i>Menor concentración</span></div>
-  <div class="map-note">Representación cartográfica conceptual para definir la interfaz. Los límites municipales y las intensidades deberán sustituirse por cartografía geográfica validada y datos reales autorizados.</div>
+  <div class="map-legend"><span><i class="legend-dot" style="background:#1e566c"></i>Municipio seleccionado</span><span><i class="legend-dot" style="background:#2d8b80"></i>Datos disponibles · demo</span><span><i class="legend-dot" style="background:#d4a25c"></i>Sin registros · demo</span></div>
+  <div class="municipality-selector" aria-label="Seleccionar municipio de Artemisa">
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('Bahía Honda')">Bahía Honda</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('Mariel')">Mariel</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('Guanajay')">Guanajay</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('Caimito')">Caimito</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('Bauta')">Bauta</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('San Antonio de los Baños')">San Antonio de los Baños</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('Artemisa')">Artemisa</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('Candelaria')">Candelaria</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('San Cristóbal')">San Cristóbal</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('Alquízar')">Alquízar</button>
+   <button type="button" class="municipality-choice" onclick="selectMunicipality('Güira de Melena')">Güira de Melena</button>
+  </div>
+  <div class="municipality-detail" id="municipalityDetail" aria-live="polite"><div><span class="eyebrow">Municipio seleccionado</span><strong>Artemisa</strong><small>1 expediente ficticio · seleccione otro municipio para consultar su resumen.</small></div><span class="pill">Demostración</span></div>
+  <div class="map-note">La imagen conserva la geografía y la distribución municipal del mapa de referencia. Las cifras son ficticias y no representan la población atendida por el HPJRM. Fuente cartográfica de referencia: mapa provincial publicado en Blog de Biología.</div>
  </div>
  <div class="geo-side">
   <div class="card donut-card"><div class="donut"><div class="donut-center"><b>03</b><span>casos demo</span></div></div><div><div class="panel-head" style="margin-bottom:10px"><h2>Procedencia</h2></div><div class="muni-legend"><div class="muni-row"><i class="legend-dot" style="background:#1e566c"></i>Artemisa <b>1</b></div><div class="muni-row"><i class="legend-dot" style="background:#2d8b80"></i>Guanajay <b>1</b></div><div class="muni-row"><i class="legend-dot" style="background:#d4a25c"></i>Mariel <b>1</b></div></div></div></div>
@@ -355,7 +369,13 @@ async function checkApi(){
 }
 checkApi();
 
-function selectMunicipality(name){toast("Municipio seleccionado: "+name+". El panel estadístico detallado se habilitará con cartografía y datos institucionales validados.");}
+function selectMunicipality(name){
+ const counts={"Artemisa":1,"Guanajay":1,"Mariel":1};
+ const count=counts[name]||0;
+ document.querySelectorAll(".municipality-choice").forEach(b=>b.classList.toggle("active",b.textContent.trim()===name));
+ const panel=$("municipalityDetail");
+ if(panel)panel.innerHTML='<div><span class="eyebrow">Municipio seleccionado</span><strong>'+name+'</strong><small>'+count+' expediente(s) ficticio(s) · '+(count?'hay datos de demostración asociados.':'sin expedientes de demostración asociados.')+'</small></div><span class="pill">Demostración</span>';
+}
 document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".module-tile").forEach((el,i)=>el.style.setProperty("--tile-order",i));});
 
 </script></body></html>
