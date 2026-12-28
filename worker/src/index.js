@@ -1,3 +1,4 @@
+import { handleAuthRoute, resolveClinicalActor } from "./auth.js";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://memoria-clinica-hpjrm.vercel.app",
   "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
@@ -20,12 +21,7 @@ async function accessLog(env,request,actor,action,resourceType=null,resourceId=n
  await env.DB.prepare("INSERT INTO access_logs(id,professional_id,selected_name,action,resource_type,resource_id,outcome,access_method,user_agent) VALUES(?,?,?,?,?,?,?,?,?)")
  .bind(id(),actor?.id||null,actor?.display_name||null,action,resourceType,resourceId,outcome,"shared_token_name_selection_unverified",(request.headers.get("User-Agent")||"").slice(0,250)).run();
 }
-async function clinicalActor(request,env){
- if(env.CLINICAL_ACCESS_ENABLED!=="true"||!env.CLINICAL_ACCESS_TOKEN||!safeEqual(bearer(request),env.CLINICAL_ACCESS_TOKEN))return null;
- const professionalId=request.headers.get("X-Professional-ID")||"";
- if(!professionalId)return null;
- return await env.DB.prepare("SELECT id,display_name,professional_role FROM professionals WHERE id=? AND active=1").bind(professionalId).first();
-}
+async function clinicalActor(request,env){return await resolveClinicalActor(request,env);}
 function bad(message,status=400){return json({error:message},status);}
 export default {
  async fetch(request,env){
@@ -36,26 +32,28 @@ export default {
    catch{return json({service:"memoria-clinica-hpjrm-api",status:"degraded",database:"unavailable",clinical_access:false},503);}
   }
 
+  const authResponse=await handleAuthRoute(request,env);if(authResponse)return authResponse;
   if(path.startsWith("/api/admin/")){
    if(!env.ADMIN_TOKEN||!safeEqual(bearer(request),env.ADMIN_TOKEN))return json({error:"admin_auth_required"},401);
    if(path==="/api/admin/professionals"&&method==="GET"){
-    const {results}=await env.DB.prepare("SELECT id,display_name,professional_role,active,created_at,updated_at FROM professionals ORDER BY display_name").all();
+    const {results}=await env.DB.prepare("SELECT id,display_name,email,email_verified_at,professional_role,active,created_at,updated_at FROM professionals ORDER BY display_name").all();
     return json({professionals:results||[]});
    }
    if(path==="/api/admin/professionals"&&method==="POST"){
     const body=await request.json().catch(()=>null);
-    if(!body||!clean(body.display_name))return bad("invalid_display_name");
-    const role=body.professional_role==="admin"?"admin":"clinico",professionalId=id();
-    const after={id:professionalId,display_name:clean(body.display_name),professional_role:role,active:1};
+    if(!body||!clean(body.display_name)||!clean(body.email))return bad("display_name_and_email_required");
+    const role=body.professional_role==="admin"?"admin":"clinico",professionalId=id(),email=clean(body.email).toLowerCase();
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return bad("invalid_email");
+    const after={id:professionalId,display_name:clean(body.display_name),email,professional_role:role,active:1};
     await env.DB.batch([
-     env.DB.prepare("INSERT INTO professionals(id,display_name,professional_role,active) VALUES(?,?,?,1)").bind(professionalId,after.display_name,role),
+     env.DB.prepare("undefined").bind(professionalId,after.display_name,role),
      env.DB.prepare("INSERT INTO audit_log(id,actor_label,action,entity_type,entity_id,after_json) VALUES(?,?,?,?,?,?)").bind(id(),"admin_token","professional_created","professional",professionalId,JSON.stringify(after))
     ]);
     return json({professional:after},201);
    }
    const pm=path.match(/^\/api\/admin\/professionals\/([0-9a-f-]{36})$/i);
    if(pm&&["PATCH","DELETE"].includes(method)){
-    const professionalId=pm[1],before=await env.DB.prepare("SELECT id,display_name,professional_role,active FROM professionals WHERE id=?").bind(professionalId).first();
+    const professionalId=pm[1],before=await env.DB.prepare("SELECT id,display_name,email,email_verified_at,professional_role,active FROM professionals WHERE id=?").bind(professionalId).first();
     if(!before)return json({error:"professional_not_found"},404);
     let after;
     if(method==="DELETE")after={...before,active:0};
