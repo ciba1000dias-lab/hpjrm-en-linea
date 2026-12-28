@@ -10,36 +10,36 @@ Aplicación independiente para la memoria longitudinal del Servicio de Pediatrí
 - Módulo administrativo de interfaz, todavía sin autenticación productiva.
 - Indicador de conexión con la API de desarrollo; comprueba salud y conexión a D1, no consulta expedientes.
 
-## Infraestructura de desarrollo creada
+## Infraestructura de desarrollo
 - Base Cloudflare D1 independiente: `memoria-clinica-hpjrm-dev`.
-- Migración inicial en `database/migrations/0001_initial.sql`.
+- Migración inicial: `database/migrations/0001_initial.sql`.
 - API Worker: `memoria-clinica-hpjrm-api-dev`.
-- Binding D1 `DB` verificado en el Worker.
+- Binding D1 `DB` verificado.
 - Endpoint de salud: `https://memoria-clinica-hpjrm-api-dev.ciba-1000dias-125.workers.dev/health`.
-- Configuración reproducible en `worker/wrangler.toml`.
-- Esquema creado y verificado; no contiene pacientes ni profesionales reales.
-- API administrativa preparada para listar, crear, modificar y desactivar profesionales, además de consultar auditoría y accesos.
-- Rutas administrativas protegidas por el secreto `ADMIN_TOKEN`, todavía no configurado.
-- Interfaz publicada en Vercel: `https://memoria-clinica-hpjrm.vercel.app`.
+- Configuración reproducible: `worker/wrangler.toml`.
+- Interfaz publicada: `https://memoria-clinica-hpjrm.vercel.app`.
 
-## Modelo de datos
-- Profesionales autorizados.
-- Pacientes con UUID interno y código AAMMDD no único, para contemplar gemelos.
-- Hechos clínicos y eventos longitudinales.
-- Registro de accesos y auditoría append-only.
-- Correcciones mediante nuevos registros relacionados; sin sobrescritura silenciosa.
-- Eliminación lógica, nunca borrado físico del paciente.
+## API implementada (bloqueada por defecto)
+- Administración: listar, crear, modificar y desactivar profesionales; consultar auditoría y registro de accesos.
+- Pacientes: búsqueda por fecha de nacimiento, nombre o código AAMMDD; alta con detección de posible duplicado; consulta de ficha.
+- Antecedentes: consulta y creación de hechos clínicos.
+- Hospitalizaciones/eventos: consulta y creación de episodios longitudinales.
+- Código AAMMDD derivado de la fecha de nacimiento y no único, para permitir gemelos.
+- Correcciones mediante nuevos registros vinculados al registro anterior; no hay sobrescritura silenciosa.
+- Los registros clínicos se atribuyen al profesional seleccionado, pero el modo actual no verifica que esa persona sea quien usa el sistema.
+- Las operaciones clínicas exigen `CLINICAL_ACCESS_ENABLED=true`, `CLINICAL_ACCESS_TOKEN` y un profesional activo. Es una barrera técnica de desarrollo, no un sustituto de autenticación individual.
+- La API administrativa exige el secreto `ADMIN_TOKEN`, todavía no configurado.
 
-## Estado
-La infraestructura inicial está desplegada y la interfaz comprueba el estado de la API. La aplicación todavía conserva los datos ficticios en el navegador y **no realiza altas, consultas ni modificaciones clínicas en D1**. La API administrativa está desplegada, pero no puede utilizarse hasta configurar su secreto de acceso. No existe autenticación institucional verificada ni está habilitado el acceso a datos clínicos reales.
+## Estado y límites
+La API y el esquema D1 están desplegados. La interfaz todavía conserva los datos ficticios en el navegador y **no realiza altas, consultas ni modificaciones clínicas en D1**. Las rutas clínicas responden bloqueadas por defecto. No existe autenticación institucional verificable ni está habilitado el uso con datos reales.
 
-## Requisitos antes del uso clínico
-1. Autenticación institucional verificable y autorización por roles.
-2. Pruebas de seguridad, privacidad, concurrencia y trazabilidad.
-3. Validación clínica del modelo de datos y de los formularios.
+## Próximas etapas
+1. Decidir e implementar autenticación institucional verificable y autorización por roles.
+2. Integrar la interfaz con la API, una vez aprobado el modelo de identidad.
+3. Pruebas funcionales y de seguridad, incluyendo gemelos, duplicados, concurrencia y correcciones.
 4. Copias de seguridad y prueba documentada de recuperación.
-5. Integración de correo institucional para avisos de acceso y modificaciones.
+5. Correo institucional para alertas de acceso y modificaciones.
 6. Integración autenticada con el Dashboard HPJRM.
 7. Aprobación institucional para el tratamiento de datos pediátricos.
 
-Consulta `docs/SEGURIDAD.md` antes de cualquier prueba que pueda involucrar datos reales.
+Consulta `docs/SEGURIDAD.md`. No introducir datos identificables de pacientes en el entorno de desarrollo.
