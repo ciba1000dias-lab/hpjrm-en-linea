@@ -23,7 +23,7 @@
 <div class="side-bottom">MEMORIA CLÍNICA · SERVICIO DE PEDIATRÍA<br>Prototipo de interfaz · Datos enteramente ficticios<br><br>La ficha longitudinal complementa, no sustituye, la historia clínica oficial.</div>
 </aside>
 <div class="main">
-<header class="topbar"><div class="crumb">HPJRM / <b id="crumb">Resumen general</b></div><div class="top-actions"><div class="online"><span class="dot"></span> Entorno de demostración</div><div class="profile"><div class="avatar">JP</div><div><b style="font-size:11px;color:#294653">Profesional de prueba</b><small>Acceso simulado</small></div></div></div></header>
+<header class="topbar"><div class="crumb">HPJRM / <b id="crumb">Resumen general</b></div><div class="top-actions"><div class="online" id="apiStatus" aria-live="polite"><span class="dot"></span> Comprobando API de desarrollo…</div><div class="profile"><div class="avatar">JP</div><div><b style="font-size:11px;color:#294653">Profesional de prueba</b><small>Acceso simulado</small></div></div></div></header>
 <div class="content">
 <section id="page-home">
 <div class="hero"><div><div class="eyebrow">Servicio de Pediatría · Guanajay</div><h1>Memoria Clínica</h1><p class="subtitle">Una visión longitudinal para decisiones clínicas mejor informadas.</p></div><div class="actions"><button class="btn white" onclick="go('search')">⌕ Localizar paciente</button><button class="btn" onclick="go('update')">＋ Nueva actualización</button></div></div>
@@ -122,4 +122,18 @@ function softDelete(id){const i=patients.findIndex(x=>x.id===id);if(i<0)return;c
 function restore(id){const p=trash.find(x=>x.id===id);if(!p)return;p.deleted=false;delete p.deletedAt;patients.push(p);trash=trash.filter(x=>x.id!==id);updateCounts();renderAdmin();toast("Ficha restaurada en la demostración.")}
 function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden");clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").classList.add("hidden"),3500)}
 updateCounts();search();renderRecord();
+async function checkApi(){
+ const status=$("apiStatus");
+ try{
+  const response=await fetch("https://memoria-clinica-hpjrm-api-dev.ciba-1000dias-125.workers.dev/health",{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok||data.status!=="ok"||data.database!=="connected")throw new Error("API no disponible");
+  status.innerHTML='<span class="dot"></span> API conectada · acceso clínico cerrado';
+  status.title="Base de desarrollo conectada. No se permite consultar ni guardar datos clínicos.";
+ }catch{
+  status.innerHTML='<span class="dot" style="background:#d5a04c"></span> Modo demostración · API no disponible';
+  status.title="No se pudo comprobar la API de desarrollo.";
+ }
+}
+checkApi();
 </script></body></html>
