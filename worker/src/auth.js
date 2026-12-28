@@ -9,13 +9,29 @@ async function hash(env,v){if(!env.AUTH_PEPPER)throw new Error("AUTH_PEPPER miss
 function randomString(n,alphabet){const b=crypto.getRandomValues(new Uint8Array(n));return Array.from(b,x=>alphabet[x%alphabet.length]).join("");}
 function safeEqual(a,b){if(!a||!b||a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0;}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function base64Utf8(value){
+ const bytes=new TextEncoder().encode(value);let binary="";
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ return btoa(binary);
+}
+function base64Url(value){return base64Utf8(value).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 async function mail(env,to,subject,text,html){
- if(!env.EMAIL||!env.EMAIL_FROM)throw new Error("Email Service not configured");
- return env.EMAIL.send({from:env.EMAIL_FROM,to,subject,text,html});
+ const from=env.EMAIL_FROM||"hpjrmenlinea@gmail.com";
+ if(from.toLowerCase()!=="hpjrmenlinea@gmail.com"||!env.GMAIL_CLIENT_ID||!env.GMAIL_CLIENT_SECRET||!env.GMAIL_REFRESH_TOKEN)throw new Error("Gmail API credentials or approved sender are not configured");
+ const tokenResponse=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:env.GMAIL_CLIENT_ID,client_secret:env.GMAIL_CLIENT_SECRET,refresh_token:env.GMAIL_REFRESH_TOKEN,grant_type:"refresh_token"})});
+ if(!tokenResponse.ok)throw new Error("Gmail OAuth token refresh failed");
+ const tokenData=await tokenResponse.json();
+ if(!tokenData.access_token)throw new Error("Gmail OAuth returned no access token");
+ const boundary="hpjrm_"+crypto.randomUUID().replace(/-/g,"");
+ const encodedSubject="=?UTF-8?B?"+base64Utf8(subject)+"?=";
+ const mime=["From: Memoria Clínica HPJRM <"+from+">","To: "+to,"Subject: "+encodedSubject,"MIME-Version: 1.0",'Content-Type: multipart/alternative; boundary="'+boundary+'"',"","--"+boundary,"Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",base64Utf8(text),"--"+boundary,"Content-Type: text/html; charset=UTF-8","Content-Transfer-Encoding: base64","",base64Utf8(html),"--"+boundary+"--",""].join("\r\n");
+ const sent=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+tokenData.access_token,"Content-Type":"application/json"},body:JSON.stringify({raw:base64Url(mime)})});
+ if(!sent.ok)throw new Error("Gmail API message send failed: "+sent.status);
+ return await sent.json();
 }
 function response(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Access-Control-Allow-Origin":"https://memoria-clinica-hpjrm.vercel.app","Vary":"Origin"}});}
 async function startChallenge(env,email,purpose){
- if(!env.AUTH_PEPPER||!env.EMAIL||!env.EMAIL_FROM)return {error:"email_auth_not_configured",status:503};
+ if(!env.AUTH_PEPPER||!env.GMAIL_CLIENT_ID||!env.GMAIL_CLIENT_SECRET||!env.GMAIL_REFRESH_TOKEN)return {error:"email_auth_not_configured",status:503};
  const p=await env.DB.prepare("SELECT id,display_name,active,auth_code_hash FROM professionals WHERE lower(email)=?").bind(email).first();
  if(!p||p.active!==1||(purpose==="register"&&p.auth_code_hash)||(purpose==="recovery"&&!p.auth_code_hash))return {ok:true};
  const recent=await env.DB.prepare("SELECT id FROM auth_challenges WHERE professional_id=? AND purpose=? AND consumed_at IS NULL AND created_at>strftime('%Y-%m-%dT%H:%M:%fZ','now','-60 seconds') LIMIT 1").bind(p.id,purpose).first();
@@ -29,7 +45,7 @@ async function startChallenge(env,email,purpose){
  return {ok:true};
 }
 async function finishChallenge(env,email,purpose,otp){
- if(!env.AUTH_PEPPER||!env.EMAIL||!env.EMAIL_FROM)return {error:"email_auth_not_configured",status:503};
+ if(!env.AUTH_PEPPER||!env.GMAIL_CLIENT_ID||!env.GMAIL_CLIENT_SECRET||!env.GMAIL_REFRESH_TOKEN)return {error:"email_auth_not_configured",status:503};
  const p=await env.DB.prepare("SELECT id,display_name,active FROM professionals WHERE lower(email)=?").bind(email).first();
  const c=p&&await env.DB.prepare("SELECT id,code_hash,expires_at,attempts FROM auth_challenges WHERE professional_id=? AND purpose=? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(p.id,purpose).first();
  if(!p||p.active!==1||!c||c.expires_at<=new Date().toISOString()||c.attempts>=5)return {error:"invalid_or_expired_code",status:400};
@@ -49,7 +65,7 @@ async function finishChallenge(env,email,purpose,otp){
  return {ok:true,message:purpose==="register"?"Código personal enviado al correo registrado.":"Nuevo código enviado; el anterior quedó invalidado."};
 }
 async function login(request,env,code){
- if(!env.AUTH_PEPPER||!env.EMAIL||!env.EMAIL_FROM)return {error:"auth_not_configured",status:503};
+ if(!env.AUTH_PEPPER||!env.GMAIL_CLIENT_ID||!env.GMAIL_CLIENT_SECRET||!env.GMAIL_REFRESH_TOKEN)return {error:"auth_not_configured",status:503};
  const ip=request.headers.get("CF-Connecting-IP")||"unknown",ipHash=await hash(env,"ip:"+ip),now=new Date().toISOString();
  const limit=await env.DB.prepare("SELECT window_started_at,attempts,blocked_until FROM auth_rate_limits WHERE key_hash=?").bind(ipHash).first();
  if(limit?.blocked_until&&limit.blocked_until>now)return {error:"too_many_attempts",status:429};
