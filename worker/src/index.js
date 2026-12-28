@@ -59,15 +59,17 @@ export default {
     if(method==="DELETE")after={...before,active:0};
     else{
      const body=await request.json().catch(()=>null);
-     if(!body||(!("display_name" in body)&&!("professional_role" in body)&&!("active" in body)))return bad("empty_update");
+     if(!body||(!("display_name" in body)&&!("email" in body)&&!("professional_role" in body)&&!("active" in body)))return bad("empty_update");
      const displayName=body.display_name===undefined?before.display_name:clean(body.display_name);
      if(!displayName)return bad("invalid_display_name");
+     const email=body.email===undefined?before.email:clean(body.email).toLowerCase();
+     if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return bad("invalid_email");
      const role=body.professional_role===undefined?before.professional_role:(body.professional_role==="admin"?"admin":"clinico");
      const active=body.active===undefined?before.active:(body.active===true||body.active===1?1:0);
-     after={...before,display_name:displayName,professional_role:role,active};
+     after={...before,display_name:displayName,email,professional_role:role,active};
     }
     await env.DB.batch([
-     env.DB.prepare("UPDATE professionals SET display_name=?,professional_role=?,active=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(after.display_name,after.professional_role,after.active,professionalId),
+     env.DB.prepare("UPDATE professionals SET display_name=?,email=?,professional_role=?,active=?,auth_code_hash=CASE WHEN email<>? THEN NULL ELSE auth_code_hash END,email_verified_at=CASE WHEN email<>? THEN NULL ELSE email_verified_at END,pending_code_hash=NULL,auth_version=CASE WHEN email<>? THEN auth_version+1 ELSE auth_version END,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(after.display_name,after.email,after.professional_role,after.active,after.email,after.email,after.email,professionalId),
      env.DB.prepare("INSERT INTO audit_log(id,actor_label,action,entity_type,entity_id,before_json,after_json) VALUES(?,?,?,?,?,?,?)").bind(id(),"admin_token",method==="DELETE"?"professional_deactivated":"professional_updated","professional",professionalId,JSON.stringify(before),JSON.stringify(after))
     ]);
     return json({professional:after});
