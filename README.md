@@ -42,4 +42,4 @@ La API y el esquema D1 están desplegados. La interfaz todavía conserva los dat
 6. Integración autenticada con el Dashboard HPJRM.
 7. Aprobación institucional para el tratamiento de datos pediátricos.
 
-Consulta `docs/SEGURIDAD.md`. No introducir datos identificables de pacientes en el entorno de desarrollo.
+Consulta `docs/SEGURIDAD.md` y `docs/PRUEBAS_API.md`. No introducir datos identificables de pacientes en el entorno de desarrollo.
