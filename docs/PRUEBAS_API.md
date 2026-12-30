@@ -76,3 +76,20 @@ La cabecera `X-Professional-ID` identifica el profesional seleccionado, pero pue
 - [ ] Pruebas con registros reales no se ejecutan en desarrollo; no se crearán pacientes ficticios.
   
 **Estado de acceso:** el Worker mantiene `CLINICAL_ACCESS_ENABLED=false`. Por diseño, la búsqueda clínica debe responder HTTP 423 hasta completar la aprobación de autenticación institucional. La interfaz informa este estado y no simula resultados.
+
+## Autenticación profesional en interfaz · 30 diciembre 2026
+- [x] Se incorporó pantalla de acceso profesional; la aplicación permanece oculta hasta validar una sesión.
+- [x] Inicio de sesión conectado a `POST /api/auth/login` y verificación posterior mediante `GET /api/auth/me`.
+- [x] Activación inicial conectada a `POST /api/auth/register/request` y `POST /api/auth/register/confirm`.
+- [x] Renovación de código conectada a `POST /api/auth/recovery/request` y `POST /api/auth/recovery/confirm`.
+- [x] Cierre de sesión conectado a `POST /api/auth/logout`.
+- [x] El token solo vive en memoria JavaScript; no se escribe en localStorage, sessionStorage ni cookies.
+- [x] El servidor rechaza `POST /api/auth/login` con HTTP 423 mientras `CLINICAL_ACCESS_ENABLED` no sea `true`; no crea sesiones en ese estado.
+- [x] Se retiró el acceso administrativo simulado y el registro de acceso ficticio.
+- [x] Worker de desarrollo desplegado y bindings conservados: D1 `memoria-clinica-hpjrm-dev` y secretos de autenticación/correo.
+- [x] Se comprobó sintaxis JavaScript de la interfaz, HTTP 200 del preview y presencia de las rutas de autenticación en el HTML servido.
+- [ ] No se ejecutó una activación real por correo ni un inicio de sesión clínico: acceso clínico deshabilitado y no se deben emitir sesiones en este entorno.
+- [ ] Falta prueba de extremo a extremo con una cuenta profesional autorizada, una vez completada la aprobación institucional.
+- [ ] El área de Administración permanece cerrada y requiere autenticación/roles administrativos separados.
+
+**Límite de seguridad:** la interfaz no expone el espacio de trabajo sin sesión profesional validada. La bandera clínica no fue activada y producción no fue modificada.
