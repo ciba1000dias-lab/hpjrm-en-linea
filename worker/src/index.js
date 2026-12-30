@@ -1,6 +1,6 @@
 import { handleAuthRoute, resolveClinicalActor } from "./auth.js";
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://memoria-clinica-hpjrm.vercel.app",
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type,Authorization,X-Professional-ID",
   "Access-Control-Max-Age": "86400",
