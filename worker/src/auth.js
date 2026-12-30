@@ -29,7 +29,7 @@ async function mail(env,to,subject,text,html){
  if(!sent.ok)throw new Error("Gmail API message send failed: "+sent.status);
  return await sent.json();
 }
-function response(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Access-Control-Allow-Origin":"https://memoria-clinica-hpjrm.vercel.app","Vary":"Origin"}});}
+function response(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Access-Control-Allow-Origin":"*","Vary":"Origin"}});}
 async function startChallenge(env,email,purpose){
  if(!env.AUTH_PEPPER||!env.GMAIL_CLIENT_ID||!env.GMAIL_CLIENT_SECRET||!env.GMAIL_REFRESH_TOKEN)return {error:"email_auth_not_configured",status:503};
  const p=await env.DB.prepare("SELECT id,display_name,active,auth_code_hash FROM professionals WHERE lower(email)=?").bind(email).first();
