@@ -63,3 +63,16 @@ El código esperado para la fecha de ejemplo es `260214`. Si se intenta crear ot
 
 ## Limitación de identidad
 La cabecera `X-Professional-ID` identifica el profesional seleccionado, pero puede falsificarse si se usa un token compartido. Esta implementación solo permite pruebas técnicas. No usar para expedientes reales hasta integrar autenticación individual verificable.
+
+## Integración del buscador web · 30 diciembre 2026
+- [x] La interfaz consulta `GET /api/patients` en la API de desarrollo; envía `hc_code` y/o `name` como criterios.
+- [x] El resultado se construye exclusivamente con filas devueltas por la API; no se incluyen registros de ejemplo ni datos de respaldo locales.
+- [x] La interfaz distingue ausencia de coincidencias, sesión no válida, acceso clínico bloqueado y fallo de conectividad.
+- [x] CORS permite solicitudes web sin cookies; las rutas clínicas continúan exigiendo sesión Bearer válida y la bandera `CLINICAL_ACCESS_ENABLED`.
+- [x] Se desplegó la versión actualizada del Worker de desarrollo conservando los bindings D1 y secretos existentes.
+- [x] Se comprobó que el deployment del Worker conserva el binding `DB` a `memoria-clinica-hpjrm-dev` y los bindings secretos.
+- [x] Se comprobó sintaxis JavaScript de la interfaz y HTTP 200 del preview Vercel.
+- [ ] Prueba HTTP real desde navegador del buscador autenticado, pendiente porque el acceso clínico permanece deshabilitado.
+- [ ] Pruebas con registros reales no se ejecutan en desarrollo; no se crearán pacientes ficticios.
+  
+**Estado de acceso:** el Worker mantiene `CLINICAL_ACCESS_ENABLED=false`. Por diseño, la búsqueda clínica debe responder HTTP 423 hasta completar la aprobación de autenticación institucional. La interfaz informa este estado y no simula resultados.
