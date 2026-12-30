@@ -28,6 +28,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* Estados clínicos explícitos: el vacío no equivale a un resultado negativo. */
+
+/* Episodios independientes: lectura cronológica y jerarquía de cada ingreso. */
+.episode-list{display:grid;gap:12px;margin-top:14px}
+.episode-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:15px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.episode-date{border-right:1px solid var(--line);padding-right:13px;color:var(--navy)}
+.episode-date strong{display:block;font-size:15px;line-height:1.2;letter-spacing:-.03em}
+.episode-date span{display:block;margin-top:5px;font-size:10px;color:var(--muted)}
+.episode-body{min-width:0}
+.episode-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.episode-number{font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:850;color:var(--teal)}
+.episode-origin{font-size:9px;padding:4px 7px;border-radius:20px;background:var(--mint);color:#386f67;font-weight:750;white-space:nowrap}
+.episode-body h3{font-size:13px;line-height:1.35;color:var(--navy);margin:0 0 5px}
+.episode-diagnosis{font-size:11px;color:#48616c;margin:0 0 6px}
+.episode-detail{font-size:11px;color:var(--muted);margin:0;line-height:1.55}
+@media(max-width:640px){.episode-card{grid-template-columns:1fr;gap:9px;padding:13px}.episode-date{border-right:0;border-bottom:1px solid var(--line);padding:0 0 9px;display:flex;align-items:baseline;gap:8px}.episode-date span{margin:0}.episode-topline{align-items:flex-start;flex-wrap:wrap}}
+
 .section-state{display:flex;align-items:center;gap:7px;margin:10px 0 6px;font-size:10px;color:#526772}.section-state b{font-weight:750}.state-dot{width:8px;height:8px;border-radius:50%;background:#4d987f}.section-state.pendiente{color:#8a6225}.section-state.pendiente .state-dot{background:#d5a04c}.section-state.sin-registro{color:#667985}.section-state.sin-registro .state-dot{background:#9aaab2}.section-value{margin:0;color:#536a75;font-size:12px;line-height:1.55}.info-card .section-value{padding-top:2px}
 </style></head><body>
 <div class="app">
@@ -140,7 +156,7 @@ function renderTab(){
   const complications=p.complications.length?p.complications.map(x=>'<span class="tag">'+x+'</span>').join(""):'<span class="subtitle">Sin información registrada; no equivale a ausencia de complicaciones.</span>';
   h='<div class="profile-grid"><div class="card info-card"><h3>Identificación y datos generales</h3><div class="info-line"><span>Historia clínica</span><b>'+p.hc+'</b></div><div class="info-line"><span>Fecha de nacimiento</span><b>'+p.dob+'</b></div><div class="info-line"><span>Estado de ficha</span><b>'+p.status+'</b></div><div class="info-line"><span>Identificador interno</span><b>'+p.uuid+'</b></div></div><div class="card info-card"><h3>Indicadores longitudinales</h3><div class="info-line"><span>Hospitalizaciones HPJRM</span><b>'+p.history.length+'</b></div><div class="info-line"><span>Factores de riesgo registrados</span><b>'+p.risks.length+'</b></div><div class="info-line"><span>Complicaciones registradas</span><b>'+p.complications.length+'</b></div><div class="info-line"><span>Alertas registradas</span><b>'+p.alerts.length+'</b></div></div><div class="card info-card"><h3>Factores de riesgo relevantes</h3><div class="tag-list">'+risks+'</div></div><div class="card info-card"><h3>Complicaciones y secuelas</h3><div class="tag-list">'+complications+'</div></div></div>';
  }else if(activeTab==="Ingresos"){
-  const episodes=p.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<div class="event"><b>'+x.title+'</b><p>'+x.date+' · '+x.diagnosis+'</p><p>'+x.detail+'</p></div>').join("");
+  const episodes=p.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((x,i)=>'<article class="episode-card"><div class="episode-date"><strong>'+x.date+'</strong><span>Fecha del episodio</span></div><div class="episode-body"><div class="episode-topline"><span class="episode-number">Episodio '+String(i+1).padStart(2,"0")+'</span><span class="episode-origin">HPJRM</span></div><h3>'+x.title+'</h3><p class="episode-diagnosis"><b>Diagnóstico / motivo:</b> '+x.diagnosis+'</p><p class="episode-detail">'+x.detail+'</p></div></article>').join("");
   h='<div class="card panel"><div class="panel-head"><h2>Hospitalizaciones en HPJRM</h2><span>'+p.history.length+' episodios</span></div>'+(episodes?'<div class="timeline">'+episodes+'</div>':'<div class="empty">No hay episodios de hospitalización HPJRM registrados en esta ficha de demostración. Esto no informa sobre atenciones en otros centros ni confirma ausencia de antecedentes.</div>')+'</div>';
  }else if(activeTab==="Antecedentes"){
   h='<div class="profile-grid">'+Object.entries(p.sections).map(([k,v])=>'<div class="card info-card"><h3>'+k+'</h3>'+sectionMarkup(k,v)+'</div>').join("")+'</div>';
