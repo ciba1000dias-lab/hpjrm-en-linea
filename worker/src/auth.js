@@ -67,6 +67,7 @@ async function finishChallenge(env,email,purpose,otp){
  return {ok:true,message:purpose==="register"?"Código personal enviado al correo registrado.":"Nuevo código enviado; el anterior quedó invalidado."};
 }
 async function login(request,env,code){
+ if(env.CLINICAL_ACCESS_ENABLED!=="true")return {error:"clinical_access_disabled",status:423};
  if(!env.AUTH_PEPPER||!env.GMAIL_CLIENT_ID||!env.GMAIL_CLIENT_SECRET||!env.GMAIL_REFRESH_TOKEN)return {error:"auth_not_configured",status:503};
  const ip=request.headers.get("CF-Connecting-IP")||"unknown",ipHash=await hash(env,"ip:"+ip),now=new Date().toISOString();
  const limit=await env.DB.prepare("SELECT window_started_at,attempts,blocked_until FROM auth_rate_limits WHERE key_hash=?").bind(ipHash).first();
