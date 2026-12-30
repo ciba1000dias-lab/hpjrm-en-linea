@@ -45,10 +45,174 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:640px){.episode-card{grid-template-columns:1fr;gap:9px;padding:13px}.episode-date{border-right:0;border-bottom:1px solid var(--line);padding:0 0 9px;display:flex;align-items:baseline;gap:8px}.episode-date span{margin:0}.episode-topline{align-items:flex-start;flex-wrap:wrap}}
 
 .section-state{display:flex;align-items:center;gap:7px;margin:10px 0 6px;font-size:10px;color:#526772}.section-state b{font-weight:750}.state-dot{width:8px;height:8px;border-radius:50%;background:#4d987f}.section-state.pendiente{color:#8a6225}.section-state.pendiente .state-dot{background:#d5a04c}.section-state.sin-registro{color:#667985}.section-state.sin-registro .state-dot{background:#9aaab2}.section-value{margin:0;color:#536a75;font-size:12px;line-height:1.55}.info-card .section-value{padding-top:2px}
+
+/* Rediseño visual HPJRM · Bahmni híbrido + azul hospitalario y marfil */
+:root{
+ --navy:#173b66;--navy2:#245a91;--teal:#397eaa;--mint:#e8f2fb;--paper:#f3f7fc;
+ --ink:#172c4d;--muted:#6d7f98;--line:#d9e5f4;--white:#fff;--gold:#d69a45;--red:#b94d58;
+ --blue:#1876d2;--sky:#e9f3ff;--shadow:0 10px 28px rgba(25,72,126,.075);
+}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(135deg,#f7faff 0%,#f1f6fc 52%,#f8fafc 100%);color:var(--ink)}
+.sidebar{width:246px;padding:24px 15px;background:linear-gradient(180deg,#0d5599 0%,#124b88 58%,#123b70 100%);box-shadow:8px 0 28px rgba(15,65,117,.10)}
+.brand{padding:4px 8px 28px;gap:12px}
+.crest{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#ffffff24,#ffffff0b);border:1px solid #ffffff55;color:#fff;font-size:23px;box-shadow:inset 0 1px 0 #ffffff35}
+.brand strong{font-size:12px;letter-spacing:.075em;color:#fff}
+.brand small{font-size:10px;color:#c8e0f8}
+.side-caption{color:#a9c9e8;font-size:9px}
+.nav{color:#d8e9fa;border-radius:12px;padding:12px 13px;margin:3px 0;min-height:43px;transition:background .18s ease,transform .18s ease}
+.nav:hover{background:#ffffff19;transform:translateX(2px)}
+.nav.active{background:linear-gradient(90deg,#ffffff2a,#ffffff13);box-shadow:inset 3px 0 #a9d7ff;color:#fff}
+.nav i{font-size:18px}
+.side-bottom{border-color:#ffffff2c;color:#c2d9ef}
+.main{margin-left:246px}
+.topbar{height:76px;padding:0 34px;background:rgba(255,255,255,.96);border-bottom:1px solid #dce8f6;box-shadow:0 4px 18px rgba(30,76,130,.035)}
+.top-brand{display:flex;flex-direction:column;gap:2px}
+.top-brand strong{font-size:17px;letter-spacing:-.025em;color:#153d70}
+.top-brand span{font-size:10px;color:#7186a1}
+.top-brand b{color:#2b639a}
+.online{font-size:10px;color:#367b70}
+.profile{border-color:#e1eaf5}
+.avatar{background:linear-gradient(145deg,#dceeff,#c6e0fa);color:#155b9f;border:1px solid #c6ddf5}
+.content{max-width:1500px;padding:29px 34px 46px}
+.hero{position:relative;overflow:hidden;align-items:center;padding:25px 27px;margin-bottom:20px;border:1px solid #d4e6fa;border-radius:20px;background:linear-gradient(112deg,#e6f2ff 0%,#f8fbff 55%,#e9f5ff 100%);box-shadow:0 12px 30px rgba(37,102,167,.055)}
+.hero:after{content:"";position:absolute;width:245px;height:245px;border-radius:50%;right:8%;top:-155px;background:radial-gradient(circle,#b9dcff88 0%,#d9ecff20 68%,transparent 70%);pointer-events:none}
+.hero>div{position:relative;z-index:1}
+.hero h1{font-size:30px;color:#143c70;margin:5px 0}
+.eyebrow{color:#2878b7;letter-spacing:.13em}
+.subtitle{color:#647b98}
+.actions{position:relative;z-index:1}
+.btn{background:linear-gradient(135deg,#1879d4,#1263b4);border-radius:11px;box-shadow:0 5px 13px rgba(24,105,190,.17);padding:11px 16px}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.light{background:#e7f2ff;color:#175b9d;border:1px solid #cfe2f8}
+.btn.white{background:#fff;color:#175b9d;border:1px solid #d3e3f5}
+.btn.danger{background:#fff0f0;color:#a13d4b;border:1px solid #f0d3d7}
+.demo-strip{background:#fff8ec;border-color:#f2dfc1;color:#765625;border-radius:12px;padding:12px 15px;line-height:1.5}
+.stats{gap:14px}
+.card{border:1px solid #dce7f5;border-radius:17px;box-shadow:var(--shadow)}
+.stat{padding:18px 19px;background:linear-gradient(145deg,#fff 0%,#fafdff 100%);min-height:132px}
+.stat:after{background:radial-gradient(circle,#d9ebff 0%,#eaf4ff 72%,transparent 74%)}
+.stat-icon{color:#287cc3}
+.stat-num{color:#153d70;font-size:31px}
+.stat-foot{color:#397eaa}
+.two-col{gap:16px;margin-top:17px}
+.panel{padding:20px}
+.panel-head h2{font-size:15px;color:#173f73}
+.panel-head span{font-size:10px}
+.activity{padding:13px 0;border-color:#edf2f8}
+.activity-icon{width:38px;height:38px;border-radius:12px;background:#e8f3ff;color:#1674c8}
+.activity b{color:#183e70}
+.risk-row{font-size:12px}
+.quick-grid{gap:13px;margin-top:17px}
+.quick{border:1px solid #dce8f6;border-radius:15px;padding:17px;background:linear-gradient(145deg,#fff,#f8fbff);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.quick:hover{border-color:#9dc5eb;transform:translateY(-2px);box-shadow:0 9px 20px #1b5d9c12}
+.quick .qico{color:#1679d0}
+.quick b{color:#173f73}
+.search-panel{padding:22px;background:linear-gradient(145deg,#fff,#fafdff)}
+.search-grid{gap:13px}
+.field-wrap label{font-size:11px;color:#4f6785}
+.field{border:1px solid #d4e2f2;border-radius:11px;padding:12px 13px;background:#fff;color:#183454;font-size:13px;min-height:44px}
+.field:focus{border-color:#4b9be1;box-shadow:0 0 0 3px #4b9be11d}
+.results{gap:11px}
+.patient-result{border:1px solid #dce7f5;border-radius:14px;padding:15px 17px;box-shadow:0 4px 15px #1c5b9710;transition:border-color .18s ease,transform .18s ease}
+.patient-result:hover{border-color:#9bc5ec;transform:translateY(-1px)}
+.person-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#e5f2ff,#d4e9ff);color:#176bb2}
+.person b{font-size:13px;color:#173f73}
+.person small{font-size:10px;line-height:1.5}
+.pill{font-size:10px;padding:6px 10px;background:#e7f3ee;color:#31755e}
+.pill.amber{background:#fff2df;color:#8c5c1c}
+.pill.red{background:#fdebed;color:#a13d4b}
+.patient-banner{padding:23px 25px;background:linear-gradient(112deg,#dceeff 0%,#f5faff 58%,#e5f2ff 100%);border:1px solid #c9e0f8;border-radius:19px;color:#163b6c;box-shadow:0 12px 28px rgba(34,105,174,.075);align-items:center}
+.patient-kicker{font-size:10px;letter-spacing:.13em;font-weight:850;color:#2877b8}
+.patient-banner h2{font-size:25px;color:#123c72;margin:7px 0 11px;letter-spacing:-.035em}
+.patient-banner .meta{gap:9px 20px;color:#365d88;font-size:11px}
+.patient-banner .meta b{color:#173f73}
+.patient-status{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.status-active{background:#e5f5ed;color:#26734f;border:1px solid #c7e8d7}
+.risk-pill{background:#fff3e4;color:#875c23;border:1px solid #f1dfc4}
+.patient-mark-large{width:82px;height:82px;border-radius:25px;display:grid;place-content:center;text-align:center;background:linear-gradient(145deg,#fff,#d9edff);border:1px solid #c5def6;color:#1976c5;font-size:31px;box-shadow:0 8px 20px #1d69a51a}
+.patient-mark-large small{font-size:9px;font-weight:850;letter-spacing:.1em;color:#42749e}
+.patient-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:12px 0}
+.patient-metrics>div{display:flex;align-items:center;gap:10px;padding:13px 15px;background:#fff;border:1px solid #dce8f6;border-radius:13px;box-shadow:0 4px 13px #1c5b9709}
+.patient-metrics strong{font-size:23px;line-height:1;color:#176fbd}
+.patient-metrics span{font-size:10px;line-height:1.35;color:#647b98}
+.alert-row{background:#fff0ef;border-color:#f4d7d7;color:#8d3c45;border-radius:12px;padding:12px 14px}
+.alert-row.neutral{background:#edf5fd;border-color:#d5e7f8;color:#526b88}
+.tabs{gap:7px;border-bottom:1px solid #dce7f5;margin:18px 0 16px}
+.tab{padding:12px 15px;color:#627a98;font-size:12px;border-radius:10px 10px 0 0}
+.tab.active{color:#126dc0;border-color:#1681d7;background:#eef6ff}
+.profile-grid{gap:13px}
+.info-card{padding:18px;background:linear-gradient(145deg,#fff,#fcfdff);border-radius:15px}
+.info-card h3{font-size:13px;color:#173f73;margin-bottom:12px}
+.info-line{font-size:11px;border-color:#edf2f8;padding:9px 0}
+.info-line span{color:#71839b}
+.info-line b{color:#294b73}
+.timeline{border-color:#c6ddf4}
+.event:before{background:#2783d0;border-color:#e2f1ff}
+.episode-list{gap:13px}
+.episode-card{border:1px solid #d5e5f7;border-radius:14px;background:linear-gradient(110deg,#f0f7ff,#fff);padding:17px;box-shadow:0 4px 13px #1d5d9910}
+.episode-date{border-color:#c8ddf3;color:#194779}
+.episode-date strong{font-size:16px}
+.episode-number{color:#1975c4}
+.episode-origin{background:#e2f1ff;color:#216ba8}
+.episode-body h3{color:#173f73;font-size:14px}
+.episode-diagnosis{color:#385b80}
+.episode-detail{color:#6c8098}
+.tag{background:#eaf3fc;color:#315f8c;border:1px solid #d9e8f7}
+.section-state{font-size:11px}
+.section-state.pendiente{color:#896024}
+.section-state.sin-registro{color:#687d92}
+.empty{padding:30px 22px;color:#71839a}
+.form-card{max-width:100%;padding:24px;background:linear-gradient(145deg,#fff,#fcfdff)}
+.form-grid{gap:2px 17px}
+.notice{background:#edf5fd;color:#466889;border:1px solid #dceafa;border-radius:11px;padding:12px 14px;font-size:11px}
+.table{font-size:12px}
+.table th{color:#6d83a0}
+.table td{border-color:#eaf0f7}
+.table td b{color:#173f73}
+.admin-grid{gap:15px}
+.admin-box{padding:20px;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfdff)}
+.admin-box h3{font-size:14px;color:#173f73}
+.admin-box p{font-size:11px;line-height:1.5}
+.admin-login{max-width:540px;margin:30px auto;padding:27px;border-radius:18px}
+.toast{background:#164b83;border:1px solid #ffffff20;border-radius:13px}
+.footer{background:#fff;border-top:1px solid #dce8f6;color:#6c819c;padding:18px 34px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3b91dd88;outline-offset:2px}
+@media(max-width:1050px){
+ .sidebar{width:218px}.main{margin-left:218px}.content{padding:23px}.topbar{padding:0 24px}
+ .patient-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .sidebar{width:100%;padding:9px 12px;background:linear-gradient(100deg,#0d5599,#155b9e)}
+ .brand{padding:0 4px 8px}.crest{width:34px;height:34px;border-radius:11px}
+ .brand strong{font-size:11px}.brand small{font-size:9px}
+ .nav{min-height:42px;padding:8px 10px}
+ .main{margin:0}.topbar{height:auto;min-height:58px;padding:9px 14px;gap:10px}
+ .top-brand strong{font-size:14px}.top-brand span{font-size:9px;max-width:220px}
+ .top-actions{gap:7px}.top-actions .online{display:none}.profile{padding-left:8px}
+ .content{padding:15px 12px 27px}.hero{padding:19px 17px;align-items:flex-start;flex-direction:column;border-radius:16px}
+ .hero h1{font-size:25px}.actions{width:100%}.actions .btn{flex:1}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px;min-height:118px}
+ .stat-num{font-size:25px}.two-col{grid-template-columns:1fr;gap:11px}
+ .quick-grid{grid-template-columns:1fr;gap:9px}.quick{padding:14px}
+ .search-grid{grid-template-columns:1fr}.search-panel{padding:16px}
+ .patient-result{align-items:flex-start;flex-direction:column}.patient-result>div:last-child{width:100%;justify-content:space-between;flex-wrap:wrap}
+ .patient-banner{padding:17px;gap:12px}.patient-banner h2{font-size:21px}
+ .patient-mark-large{width:60px;height:60px;border-radius:18px;font-size:24px}
+ .patient-metrics{gap:8px}.patient-metrics>div{padding:11px;align-items:flex-start;flex-direction:column;gap:5px}
+ .patient-metrics strong{font-size:20px}.patient-metrics span{font-size:9px}
+ .tabs{scrollbar-width:thin}.tab{min-height:44px;padding:10px 12px}
+ .profile-grid,.admin-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}
+ .form-grid .full{grid-column:auto}.form-card{padding:16px}
+ .footer{padding:16px 12px}
+}
+@media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.patient-metrics{grid-template-columns:1fr 1fr}.top-brand span{max-width:170px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
 </style></head><body>
 <div class="app">
 <aside class="sidebar">
-<div class="brand"><div class="crest">✚</div><div><strong>HPJRM EN LÍNEA</strong><small>Hospital Pediátrico Docente</small></div></div>
+<div class="brand"><div class="crest">✚</div><div><strong>MEMORIA CLÍNICA</strong><small>HPJRM · Servicio de Pediatría</small></div></div>
 <div class="side-caption">ESPACIO CLÍNICO</div><div class="nav-wrap">
 <button class="nav active" data-page="home"><i>⌂</i>Resumen</button>
 <button class="nav" data-page="search"><i>⌕</i>Pacientes</button>
@@ -60,7 +224,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="side-bottom">MEMORIA CLÍNICA · SERVICIO DE PEDIATRÍA<br>Prototipo de interfaz · Datos enteramente ficticios<br><br>La ficha longitudinal complementa, no sustituye, la historia clínica oficial.</div>
 </aside>
 <div class="main">
-<header class="topbar"><div class="crumb">HPJRM / <b id="crumb">Resumen general</b></div><div class="top-actions"><div class="online" id="apiStatus" aria-live="polite"><span class="dot"></span> Comprobando API de desarrollo…</div><div class="profile"><div class="avatar">JP</div><div><b style="font-size:11px;color:#294653">Profesional de prueba</b><small>Acceso simulado</small></div></div></div></header>
+<header class="topbar"><div class="top-brand"><strong>Memoria Clínica HPJRM</strong><span>Hospital Pediátrico Docente José Ramón Martínez Álvarez · <b id="crumb">Resumen general</b></span></div><div class="top-actions"><div class="online" id="apiStatus" aria-live="polite"><span class="dot"></span> Comprobando API de desarrollo…</div><div class="profile"><div class="avatar">JP</div><div><b style="font-size:11px;color:#294653">Profesional de prueba</b><small>Acceso simulado</small></div></div></div></header>
 <div class="content">
 <section id="page-home">
 <div class="hero"><div><div class="eyebrow">Servicio de Pediatría · Guanajay</div><h1>Memoria Clínica</h1><p class="subtitle">Una visión longitudinal para decisiones clínicas mejor informadas.</p></div><div class="actions"><button class="btn white" onclick="go('search')">⌕ Localizar paciente</button><button class="btn" onclick="go('update')">＋ Nueva actualización</button></div></div>
@@ -145,7 +309,7 @@ function go(page){document.querySelectorAll("main section").forEach(()=>{});docu
 document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>go(n.dataset.page)));
 function openRecord(id){selected=id;go("record")}
 function search(){const hc=$("searchHC").value.trim().toLowerCase(),name=$("searchName").value.trim().toLowerCase();const found=patients.filter(p=>(!hc||p.hc.toLowerCase().includes(hc)||p.id.toLowerCase().includes(hc)||p.dob.replaceAll("-","").slice(2)===hc)&&(!name||p.name.toLowerCase().includes(name)));const summary=$("searchSummary");summary.textContent=found.length===0?"No hay coincidencias en los registros ficticios.":found.length===1?"1 ficha coincidente. Verifica nombre, fecha y código antes de abrirla.":found.length+" fichas coincidentes. Selecciona por nombre: la HC compartida no identifica por sí sola a gemelos ni homónimos."; $("results").innerHTML=found.length?found.map(p=>'<div class="patient-result"><div class="person"><div class="person-mark">'+p.name.split(" ").slice(-1)[0][0]+'</div><div><b>'+p.name+'</b><small>Código '+p.id+' · HC '+p.hc+' · Nacimiento '+p.dob+' · '+p.history.length+' ingreso(s) · UUID '+p.uuid+'</small></div></div><div style="display:flex;align-items:center;gap:10px"><span class="pill '+(p.risk==="Alto"?"amber":"")+'">Riesgo '+p.risk+'</span><button class="btn mini" onclick="openRecord(\''+p.id+'\')">Abrir ficha</button></div></div>').join(""):'<div class="card empty">No se encontraron coincidencias en los registros ficticios.</div>'}
-function renderRecord(){const p=patients.find(x=>x.id===selected)||patients[0];const alertMarkup=p.alerts.length?'<div class="alert-row">⚑ <b>Alertas registradas:</b> '+p.alerts.join(" · ")+'</div>':'<div class="alert-row neutral" role="status">No hay alertas registradas en esta ficha de demostración. La ausencia de registros no confirma ausencia de riesgos.</div>'; $("recordContent").innerHTML='<div class="patient-banner"><div><div class="eyebrow">Expediente · '+p.status+'</div><h2>'+p.name+'</h2><div class="meta"><span>Código '+p.id+'</span><span>HC '+p.hc+'</span><span>Fecha de nacimiento '+p.dob+'</span><span>Edad '+p.age+'</span></div></div><div style="text-align:right"><div class="patient-initial">♧</div><span class="pill '+(p.risk==="Alto"?"amber":"")+'">Riesgo '+p.risk+'</span></div></div>'+alertMarkup+'<div class="tabs">'+["Resumen","Antecedentes","Ingresos","Alertas","Todas las secciones"].map(t=>'<button class="tab '+(t===activeTab?"active":"")+'" onclick="setTab(&quot;'+t+'&quot;)">'+t+'</button>').join("")+'</div><div id="recordTab"></div>';renderTab()}
+function renderRecord(){const p=patients.find(x=>x.id===selected)||patients[0];const alertMarkup=p.alerts.length?'<div class="alert-row">⚑ <b>Alertas registradas:</b> '+p.alerts.join(" · ")+'</div>':'<div class="alert-row neutral" role="status">No hay alertas registradas en esta ficha de demostración. La ausencia de registros no confirma ausencia de riesgos.</div>'; $("recordContent").innerHTML='<div class="patient-banner"><div class="patient-identity"><div class="patient-kicker">FICHA LONGITUDINAL · IDENTIFICACIÓN DEL PACIENTE</div><h2>'+p.name+'</h2><div class="meta"><span><b>HC</b> '+p.hc+'</span><span><b>Fecha de nacimiento</b> '+p.dob+'</span><span><b>Edad</b> '+p.age+'</span><span><b>Código interno</b> '+p.id+'</span></div><div class="patient-status"><span class="pill status-active">● '+p.status+'</span><span class="pill risk-pill">Riesgo registrado: '+p.risk+'</span></div></div><div class="patient-mark-large" aria-hidden="true">✚<small>HPJRM</small></div></div><div class="patient-metrics"><div><strong>'+p.history.length+'</strong><span>Hospitalizaciones HPJRM</span></div><div><strong>'+p.alerts.length+'</strong><span>Alertas registradas</span></div><div><strong>'+p.risks.length+'</strong><span>Factores de riesgo</span></div><div><strong>'+p.complications.length+'</strong><span>Complicaciones registradas</span></div></div>'+alertMarkup+'<div class="tabs">'+["Resumen","Antecedentes","Ingresos","Alertas","Todas las secciones"].map(t=>'<button class="tab '+(t===activeTab?"active":"")+'" onclick="setTab(&quot;'+t+'&quot;)">'+t+'</button>').join("")+'</div><div id="recordTab"></div>';renderTab()}
 function setTab(t){activeTab=t;renderRecord()}
 function sectionStatus(value){const v=String(value||"").trim().toLowerCase();if(!v)return "sin-registro";if(v.includes("pendiente"))return "pendiente";if(v.includes("sin información registrada")||v.includes("no consta información"))return "sin-registro";return "registrado"}
 function sectionMarkup(label,value){const status=sectionStatus(value),labels={"pendiente":"Pendiente de completar","sin-registro":"Sin información registrada","registrado":"Información registrada"};return '<div class="section-state '+status+'"><span class="state-dot" aria-hidden="true"></span><b>'+labels[status]+'</b></div><p class="section-value">'+(value||"No hay información registrada en esta sección.")+'</p>'}
