@@ -78,9 +78,15 @@ El contrato de API contempla `supersedes_id` para enlazar un nuevo hecho o event
 
 ## 6. Brecha de validación pendiente
 
-**Hecho verificado:** el Worker actual valida campos obligatorios, longitudes, fechas y pertenencia del registro anterior cuando se recibe `supersedes_id`, pero los valores de `event_type` y `section` siguen siendo texto libre en el servidor.
+**Implementado en el Worker de desarrollo (31/12/2026):**
+- `section` se valida contra las 18 opciones exactas del formulario.
+- `event_type` solo admite `ingreso`, `complicacion`, `alerta_clinica` y `observacion`.
+- Los hechos no pueden usar la sección de hospitalización; los ingresos deben usar exactamente `Hospitalización en HPJRM`; los demás eventos no pueden usar esa sección.
+- Una corrección debe conservar paciente, tipo de registro y sección/campo del original.
+- Un registro original no puede recibir dos correcciones activas en paralelo. El servidor rechaza la segunda con HTTP 409 `record_already_superseded`.
+- Los registros continúan siendo append-only; no se modifica ni elimina físicamente el original.
 
-**Recomendación técnica:** incorporar en el Worker listas blancas para `event_type` y `section`, validación cruzada (por ejemplo, `ingreso` solo con `Hospitalización en HPJRM`) y pruebas negativas antes de aceptar el contrato como definitivo.
+**Verificación realizada:** sintaxis del módulo comprobada mediante evaluación de módulo adaptada; pruebas directas de las funciones puras confirmaron las 18 secciones, los cuatro tipos de evento y los casos de compatibilidad/rechazo descritos. No se ejecutó una petición clínica autenticada ni una prueba D1 de extremo a extremo.
 
 **Bloqueo:** no habilitar datos reales hasta completar control de acceso institucional adicional, privacidad/gobernanza, revisión de seguridad y aprobación formal.
 
