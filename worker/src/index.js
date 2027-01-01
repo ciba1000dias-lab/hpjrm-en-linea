@@ -12,6 +12,10 @@ function safeEqual(a,b){if(!a||!b||a.length!==b.length)return false;let x=0;for(
 const id=()=>crypto.randomUUID();
 const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const clean=v=>typeof v==="string"?v.trim():"";
+const ALLOWED_SECTIONS=new Set(["Antecedentes perinatales","Antecedentes patológicos personales","Antecedentes familiares relevantes","Nutrición, alimentación y crecimiento","Desarrollo psicomotor y neurodesarrollo","Antecedentes respiratorios","Antecedentes cardiovasculares","Antecedentes neurológicos","Antecedentes digestivos","Antecedentes renales y urológicos","Antecedentes endocrino-metabólicos","Antecedentes hematológicos e inmunológicos","Infecciones relevantes","Alergias y reacciones adversas","Cirugías y procedimientos","Complicaciones y secuelas","Hospitalización en HPJRM","Alertas y observaciones clínicas"]);
+const ALLOWED_EVENT_TYPES=new Set(["ingreso","complicacion","alerta_clinica","observacion"]);
+const validFactSection=section=>ALLOWED_SECTIONS.has(section)&&section!=="Hospitalización en HPJRM";
+const validEventSection=(type,section)=>ALLOWED_EVENT_TYPES.has(type)&&ALLOWED_SECTIONS.has(section)&&(type==="ingreso"?section==="Hospitalización en HPJRM":section!=="Hospitalización en HPJRM");
 const codeFromDate=d=>d.slice(2,4)+d.slice(5,7)+d.slice(8,10);
 async function audit(env,actor,action,entityType,entityId,before,after,reason=null){
  await env.DB.prepare("INSERT INTO audit_log(id,actor_id,actor_label,action,entity_type,entity_id,before_json,after_json,reason) VALUES(?,?,?,?,?,?,?,?,?)")
@@ -147,11 +151,16 @@ export default {
      const body=await request.json().catch(()=>null);
      if(!body||!clean(body.section)||!clean(body.fact_key)||!clean(body.fact_value)||!validDate(body.recorded_at))return bad("section_key_value_and_valid_recorded_at_required");
      if(body.fact_value.length>10000||body.fact_key.length>120||body.section.length>120)return bad("fact_too_long");
+     const section=clean(body.section),factKey=clean(body.fact_key);
+     if(!validFactSection(section))return bad("invalid_section");
      if(body.supersedes_id){
-      const previous=await env.DB.prepare("SELECT id FROM patient_facts WHERE id=? AND patient_id=? AND voided_at IS NULL").bind(body.supersedes_id,patientId).first();
+      const previous=await env.DB.prepare("SELECT id,section,fact_key FROM patient_facts WHERE id=? AND patient_id=? AND voided_at IS NULL").bind(body.supersedes_id,patientId).first();
       if(!previous)return bad("superseded_fact_not_found");
+      if(previous.section!==section||previous.fact_key!==factKey)return bad("superseded_fact_mismatch",409);
+      const child=await env.DB.prepare("SELECT id FROM patient_facts WHERE supersedes_id=? AND voided_at IS NULL LIMIT 1").bind(body.supersedes_id).first();
+      if(child)return json({error:"record_already_superseded"},409);
      }
-     const factId=id(),after={id:factId,patient_id:patientId,section:clean(body.section),fact_key:clean(body.fact_key),fact_value:clean(body.fact_value),source:"HPJRM",recorded_at:body.recorded_at,author_id:actor.id,supersedes_id:body.supersedes_id||null};
+     const factId=id(),after={id:factId,patient_id:patientId,section,fact_key:factKey,fact_value:clean(body.fact_value),source:"HPJRM",recorded_at:body.recorded_at,author_id:actor.id,supersedes_id:body.supersedes_id||null};
      await env.DB.batch([
       env.DB.prepare("INSERT INTO patient_facts(id,patient_id,section,fact_key,fact_value,source,recorded_at,author_id,supersedes_id) VALUES(?,?,?,?,?,'HPJRM',?,?,?)").bind(factId,patientId,after.section,after.fact_key,after.fact_value,after.recorded_at,actor.id,after.supersedes_id),
       env.DB.prepare("INSERT INTO audit_log(id,actor_id,actor_label,action,entity_type,entity_id,after_json) VALUES(?,?,?,?,?,?,?)").bind(id(),actor.id,actor.display_name,"patient_fact_created","patient_fact",factId,JSON.stringify(after))
@@ -170,11 +179,18 @@ export default {
      const body=await request.json().catch(()=>null);
      if(!body||!clean(body.event_type)||!clean(body.section)||!validDate(body.occurred_at)||!clean(body.title)||!clean(body.description))return bad("event_type_section_date_title_description_required");
      if(body.description.length>20000||body.title.length>200||body.diagnosis?.length>500)return bad("event_too_long");
+     const eventType=clean(body.event_type),section=clean(body.section);
+     if(!ALLOWED_EVENT_TYPES.has(eventType))return bad("invalid_event_type");
+     if(!ALLOWED_SECTIONS.has(section))return bad("invalid_section");
+     if(!validEventSection(eventType,section))return bad("event_section_mismatch");
      if(body.supersedes_id){
-      const previous=await env.DB.prepare("SELECT id FROM clinical_events WHERE id=? AND patient_id=? AND voided_at IS NULL").bind(body.supersedes_id,patientId).first();
+      const previous=await env.DB.prepare("SELECT id,event_type,section FROM clinical_events WHERE id=? AND patient_id=? AND voided_at IS NULL").bind(body.supersedes_id,patientId).first();
       if(!previous)return bad("superseded_event_not_found");
+      if(previous.event_type!==eventType||previous.section!==section)return bad("superseded_event_mismatch",409);
+      const child=await env.DB.prepare("SELECT id FROM clinical_events WHERE supersedes_id=? AND voided_at IS NULL LIMIT 1").bind(body.supersedes_id).first();
+      if(child)return json({error:"record_already_superseded"},409);
      }
-     const eventId=id(),after={id:eventId,patient_id:patientId,event_type:clean(body.event_type),section:clean(body.section),occurred_at:body.occurred_at,title:clean(body.title),diagnosis:clean(body.diagnosis)||null,description:clean(body.description),source:"HPJRM",author_id:actor.id,supersedes_id:body.supersedes_id||null};
+     const eventId=id(),after={id:eventId,patient_id:patientId,event_type:eventType,section,occurred_at:body.occurred_at,title:clean(body.title),diagnosis:clean(body.diagnosis)||null,description:clean(body.description),source:"HPJRM",author_id:actor.id,supersedes_id:body.supersedes_id||null};
      await env.DB.batch([
       env.DB.prepare("INSERT INTO clinical_events(id,patient_id,event_type,section,occurred_at,title,diagnosis,description,source,author_id,supersedes_id) VALUES(?,?,?,?,?,?,?,?,'HPJRM',?,?)").bind(eventId,patientId,after.event_type,after.section,after.occurred_at,after.title,after.diagnosis,after.description,actor.id,after.supersedes_id),
       env.DB.prepare("INSERT INTO audit_log(id,actor_id,actor_label,action,entity_type,entity_id,after_json) VALUES(?,?,?,?,?,?,?)").bind(id(),actor.id,actor.display_name,"clinical_event_created","clinical_event",eventId,JSON.stringify(after))
