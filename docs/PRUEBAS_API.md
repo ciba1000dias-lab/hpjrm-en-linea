@@ -61,6 +61,24 @@ El código esperado para la fecha de ejemplo es `260214`. Si se intenta crear ot
 9. No debe existir borrado físico ni modificación silenciosa de registros históricos.
 10. Restaurar un respaldo en un entorno separado y comparar conteos e integridad.
 
+## Validación de vocabulario y correcciones · 31 diciembre 2026
+
+**Implementado en el Worker de desarrollo; pendiente de prueba HTTP autenticada/D1.**
+
+La lista blanca de `section` contiene exactamente las 18 opciones del formulario de actualización. Los cuatro códigos admitidos en `event_type` son `ingreso`, `complicacion`, `alerta_clinica` y `observacion`.
+
+Casos negativos que deben ejecutarse cuando exista un entorno de pruebas con acceso técnico temporal y profesional ficticio autorizado:
+
+- [ ] Rechazar sección desconocida o alterada en `POST /facts` y `POST /events` con HTTP 400 `invalid_section`.
+- [ ] Rechazar `event_type` desconocido con HTTP 400 `invalid_event_type`.
+- [ ] Rechazar un hecho en la sección `Hospitalización en HPJRM`; los ingresos se registran como eventos.
+- [ ] Aceptar `ingreso` solo con sección `Hospitalización en HPJRM`; rechazar ingreso en otra sección y otros tipos de evento en esa sección.
+- [ ] Rechazar una corrección cuyo tipo/sección/campo no coincida con el original.
+- [ ] Rechazar con HTTP 409 una segunda corrección activa del mismo registro original.
+- [ ] Confirmar que los originales y las correcciones permanecen append-only y auditados.
+
+Las pruebas puras de las funciones de vocabulario se ejecutaron durante esta iteración: sintaxis de módulo correcta, 18 secciones presentes, cuatro códigos presentes y compatibilidad de secciones verificada. Los casos de base de datos, concurrencia y HTTP autenticado no se consideran ejecutados.
+
 ## Limitación de identidad
 La cabecera `X-Professional-ID` identifica el profesional seleccionado, pero puede falsificarse si se usa un token compartido. Esta implementación solo permite pruebas técnicas. No usar para expedientes reales hasta integrar autenticación individual verificable.
 
