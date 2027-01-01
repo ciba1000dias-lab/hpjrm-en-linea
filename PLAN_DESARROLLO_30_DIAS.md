@@ -149,3 +149,37 @@ El 27 de enero podrá declararse **despliegue técnico definitivo** si la aplica
 - No usar datos reales durante desarrollo y pruebas.
 - Informar al Dashboard de cambios, resultados verificables, bloqueos y decisiones pendientes.
 - No afirmar que una tarea está terminada sin evidencia de implementación y prueba.
+
+
+---
+
+## Estado de ejecución · 1 de enero de 2027
+
+### Fase y avance demostrado
+- **Fase preliminar (27–29 dic): completada documentalmente.** Benchmarking funcional existente, mapa de 14 pantallas y propuesta visual revisados; revisión visual comparativa de OpenMRS, Bahmni, Cellma y OpenEMR documentada en `REVISION_VISUAL_REFERENTES.md`. Issue #6 cerrada.
+- **Semana 1 (30 dic–5 ene): en curso.** Rediseño y ajustes funcionales del prototipo siguen en validación visual y responsive.
+- **Trabajo adelantado de backend:** vocabulario clínico y reglas de corrección desplegados en el Worker de desarrollo, sin habilitar acceso clínico.
+
+### Evidencia verificable
+- Worker de desarrollo versión 10: `42ce89a1-e351-4cfa-bfbd-cdf7cdc17676`; deployment `e4789934-2f5a-4cca-a602-c2364e3ea65c`.
+- Commit Worker: `c85cae9e73bbe321fc44c90e26e93b47bc936b71`.
+- Preview de interfaz: https://memoria-clinica-hpjrm-6v2j0ng5h-rodneyjauregui-9051.vercel.app (READY, HTTP 200).
+- Commit de interfaz/documentación: `6021b1204fe2e9a67165f67b7c274711ec1fb01b`; documentación visual posterior: `5bcd45938fede56e39c1e86f2feec4d13d833a28`.
+- Pruebas ejecutadas: sintaxis del módulo Worker, validación pura de las 18 secciones y cuatro tipos de evento, reglas cruzadas, lectura de bindings del Worker y verificación HTTP 200/contenido del preview.
+- No ejecutadas: navegador interactivo, POST clínico autenticado/D1, concurrencia real, restauración de respaldo y envío real de correo.
+
+### Bloqueos
+- No existe binding `CLINICAL_ACCESS_ENABLED`; el acceso clínico sigue cerrado.
+- La selección del profesional no verifica identidad. Se requiere autenticación institucional adicional y comprobable.
+- Privacidad, gobernanza, retención/residencia de datos y aprobación institucional no están resueltas.
+- No se habilitarán datos reales ni se cambiará el alias de producción.
+
+### Siguiente paso recomendado
+Crear pruebas automatizadas aisladas para D1 que cubran vocabulario, correcciones append-only, duplicidad de correcciones y concurrencia; después implementar una interfaz de corrección que seleccione el registro original de forma inequívoca. Continuar la revisión visual responsive de P02–P04 y P08.
+
+### Decisiones pendientes (máximo tres)
+1. **Control de acceso institucional:** qué mecanismo individual y verificable debe autorizarse para profesionales, además del correo/código implementado.
+2. **Privacidad y gobernanza:** aprobación de finalidad, responsables, acceso, conservación, residencia y procedimiento de incidentes para datos pediátricos.
+3. **Go/No-Go clínico:** autorización formal del hospital para cualquier uso con datos reales, separada del despliegue técnico.
+
+**Clasificación:** hecho = cambios y pruebas descritos; recomendación = pruebas D1 aisladas y UI de corrección; decisión del usuario/institución = los tres puntos anteriores.
